@@ -120,26 +120,20 @@ function drawCard() {
 }
 
 /* 시작 화면을 한 장에 담는다: 넘칠 때만 한 단계씩 줄인다. f1 난이도 설명을 뺌 → f2 소개 글도 뺌 → f3 간격과 단추를 촘촘히(shell.html의 묶음).
-   화면 높이로 어림하지 않고 실제로 잰다: 안전 여백 · 글꼴 · 언어 · 알림에 따라 필요한 높이가 저마다 다르다. 펴 둔 코드 칸은 세지 않는다.
-   끝나면 배경의 달이 비켜설 자리(titleTop · titleRight · titleEdge)도 적어 둔다 */
+   화면 높이로 어림하지 않고 실제로 잰다: 안전 여백 · 글꼴 · 언어 · 알림에 따라 필요한 높이가 저마다 다르다 */
 function fitTitle() {
   const T = $('#title'),
-    o = $('#overlay');
+    o = $('#overlay'),
+    h = $('#gameTitle');
   if (T.hidden || o.hidden) return;
   for (let k = 0; k <= 3; k++) {
     for (let i = 1; i <= 3; i++) T.classList.toggle('f' + i, i <= k);
     if (o.scrollHeight <= o.clientHeight) break;
   }
-  titleTop = $('#setBtn').getBoundingClientRect().bottom + (o.scrollTop || 0);
-  titleEdge = T.getBoundingClientRect().right;
-  if (document.createRange) {
-    const q = document.createRange(),
-      end = el => {
-        q.selectNodeContents(el);
-        return q.getBoundingClientRect().right;
-      };
-    titleRight = Math.max(end($('#title h1')), end($('#title .eyebrow')));
-  }
+  // 긴 제목은 한 줄에 들게 글자를 줄인다
+  h.style.fontSize = '';
+  const w = h.scrollWidth;
+  if (w > h.clientWidth && h.clientWidth) h.style.fontSize = Math.floor((parseFloat(getComputedStyle(h).fontSize) * h.clientWidth * 0.98) / w) + 'px';
 }
 
 addEventListener('resize', fitTitle);
@@ -149,10 +143,8 @@ if (document.fonts && document.fonts.addEventListener) document.fonts.addEventLi
 /* 배경: 한 칸을 화면 여러 점으로 키운 작은 그림판에 테마가 그린다. TITLE = {build(W, H) 한 번만 · draw(c, W, H, t) 매 장면} */
 const TV = {key: '', view: null};
 let titleT = 0,
-  titleAt = 0,
-  titleTop = 0,
-  titleRight = 0,
-  titleEdge = 0;
+  titleAt = 0;
+
 function drawTitleBg() {
   const now = performance.now();
   titleT += clamp((now - titleAt) / 1000, 0, 0.05);

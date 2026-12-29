@@ -154,7 +154,7 @@ const bRep = (label, n, gap, end, mv, fn, o = {}) => ({
     if (o.each) o.each(e, dt);
     e.kt -= dt;
     if (e.kt > 0) return false;
-    if (e.k >= n) return !e.lp && !e.dash && true && true;
+    if (e.k >= n) return !e.lp && !e.dash;
     const i = e.k++;
     e.kt += ez(i === n - 1 ? end : typeof gap === 'function' ? gap(i) : gap);
     fn(e, i);

@@ -568,6 +568,10 @@ function vfxGroundChunks(cx, cy) {
     for (let ix = x0; ix <= x1; ix++) {
       const key = si + ':' + ix + ':' + iy;
       let c = M.get(key);
+      if (!c && budget > 0) {
+        c = vfxChunk(si, ix, iy);
+        budget--;
+      }
       const ox = ix * VFX_CH,
         oy = iy * VFX_CH;
       if (c) {

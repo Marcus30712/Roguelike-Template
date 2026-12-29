@@ -334,6 +334,7 @@ function recompute() {
 
 function graze(q) {
   const P = G.P;
+  addCall(1.2);
   G.rs.graze = (G.rs.graze || 0) + 1;
   G.grazeT = 2;
   particle((q.x + P.x) / 2, (q.y + P.y - 3) / 2, '#ffffff', 3, 30, 0.25);
@@ -476,7 +477,10 @@ function updCombo(dt) {
 /* 부르기 단추: 고유 규칙에 button이 있을 때만 쓴다. 쓰러뜨릴 때마다 차고, 가득 차면 누를 수 있다 */
 const hasButton = () => RULES.some(r => r.button);
 function addCall(v) {
-  if (hasButton()) G.call = Math.min(100, G.call + v);
+  if (!hasButton() || G.over) return;
+  const was = G.call;
+  G.call = Math.min(100, was + v);
+  if (was < 100 && G.call >= 100) snd(880, 0.2, 'triangle', 0.04);
 }
 function castCall() {
   if (!G || G.over || modal || G.call < 100 || G.clearT !== undefined || G.morph) return;

@@ -20,7 +20,7 @@ defWeapon('slash', {
   evoDesc: '사방을 한꺼번에 베고 불씨를 남긴다.',
   upd(w, dt, P) {
     if ((w.t -= dt) > 0) return;
-    const dmg = (w.evo ? 28 : L5(w, [17, 19, 20, 22, 26])) * P.might,
+    const dmg = (w.evo ? 26 : L5(w, [17, 19, 20, 22, 26])) * P.might,
       rng = (w.evo ? 50 : L5(w, [34, 35, 36, 40, 42])) * P.area,
       e = nearest(P.x, P.y, rng + 20),
       a = e ? angTo(P, e) : P.face > 0 ? 0 : Math.PI;

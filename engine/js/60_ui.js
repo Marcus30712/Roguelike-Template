@@ -739,6 +739,7 @@ function openAdv() {
         behavior: 'smooth'
       });
       picks.classList.remove('nudge');
+      void picks.offsetWidth; // 다시 눌러도 흔들리게
       picks.classList.add('nudge');
     };
   }
@@ -759,6 +760,7 @@ function openChest(n, cb) {
     ev.evo = true;
     if (!(ev.ev2 > 0)) {
       ev.ev2 = 1;
+      growUp();
     }
     G.rs.evo.add(ev.id);
     const d = WD[ev.id];

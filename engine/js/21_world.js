@@ -1306,7 +1306,8 @@ function damagePlayer(dmg) {
     const T = G.rs.eTake || (G.rs.eTake = {});
     T[DMG_FROM] = (T[DMG_FROM] || 0) + d;
   }
-  P.iframe = 0.4;
+  P.iframe = 0.4 + P.iframeB;
+  addCall(2);
   P.hitT = 0.18;
   if (meta.set.shake) G.shake = 2;
   snd(160, 0.08, 'sawtooth', 0.04);
@@ -1325,7 +1326,6 @@ function damagePlayer(dmg) {
       G.ebul.length = 0;
       bossHold();
       G.bits.length = 0;
-
       G.warns = G.warns.filter(w => w.friendly);
       return;
     }
