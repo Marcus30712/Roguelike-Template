@@ -286,7 +286,7 @@ function heroGlow(hk) {
   return (glowCache[hk] = c);
 }
 
-/* v23.11 요괴를 그릴 차례: 졸개와 옹기는 위쪽부터 그려 아래쪽이 앞에 온다. 엘리트와 보스는 커진 졸개에 가리지 않게 그 위에, 있던 차례로.
+/* 적을 그릴 차례: 졸개와 옹기는 위쪽부터 그려 아래쪽이 앞에 온다. 엘리트와 보스는 커진 졸개에 가리지 않게 그 위에, 있던 차례로.
    싸움의 차례(G.enemies)는 건드리지 않는다 */
 const FOE_ROW = [],
   FOE_TOP = [];
@@ -385,7 +385,7 @@ function chev(x, y, a, col) {
   }
 }
 
-/* 요괴 머리 위의 표시: 독·피 빨기 점, 표적 표식. top = 그림 꼭대기 */
+/* 적 머리 위의 표시: 독·피 빨기 점, 표적 표식. top = 그림 꼭대기 */
 function drawFoeSigns(e, top) {
   if (e.dotT > 0) {
     b.fillStyle = e.drain ? '#ff5a5a' : '#b07fd0';
@@ -417,7 +417,7 @@ function edgeArrow(tx, ty, cx, cy, c) {
   b.restore();
 }
 
-/* v16.2 내 효과 진하기: 내 효과를 그리는 동안에만 붓의 투명도에 진하기를 곱한다.
+/* 내 효과 진하기: 내 효과를 그리는 동안에만 붓의 투명도에 진하기를 곱한다.
    (따로 그린 뒤 얹는 방식은 휴대폰에서 프레임마다 그리기가 멈춰 느려졌다) */
 const ALPHA_D =
   typeof CanvasRenderingContext2D !== 'undefined' &&
@@ -533,7 +533,7 @@ function render() {
       b.fillStyle = 'rgba(224,176,72,0.25)';
       b.fillRect(R(it.x - 7), R(it.y - 9 + bob), 14, 12);
     }
-    b.drawImage(s, R(it.x - 4), R(it.y - 8 + bob));
+    b.drawImage(s, R(it.x - s.width / 2), R(it.y - s.height + bob));
   }
   const vx0 = cx - 40,
     vx1 = cx + W + 40,
@@ -566,7 +566,7 @@ function render() {
     if (e.hidden) continue;
     if (!e.boss && (e.x < vx0 || e.x > vx1 || e.y < vy0 || e.y > vy1)) continue;
     if (e.prop) {
-      b.drawImage(ICS.pot, R(e.x - 4), R(e.y - 8));
+      b.drawImage(ICS.pot, R(e.x - ICS.pot.width / 2), R(e.y - ICS.pot.height + 1));
       continue;
     }
     if (e.boss && bigBoss(e.kind)) {
@@ -806,7 +806,7 @@ function render() {
     }
   });
   vfxLight(cx, cy);
-  // 테와 선만 어둠과 요괴 위에 그린다(vfx_read). 바닥은 위에서 퇴마사 밑에 이미 그렸다
+  // 테와 선만 어둠과 적 위에 그린다(vfx_read). 바닥은 위에서 인물 밑에 이미 그렸다
   drawEZoneRims();
   for (const w of warns) drawWarn(w, 2);
   feDraw();
@@ -1024,3 +1024,12 @@ const OBST_BASE = {
 }
 };
 for (const k in OBST_BASE) if (!OBST[k]) OBST[k] = OBST_BASE[k];
+/* 줍는 물건과 깨는 항아리. 테마는 defGame의 icons = {heal: g => …}로 바꾼다(10×10) */
+const ITEM_BASE = {
+  heal: g => g.e(5, 6, 4.4, 3, '#8a5424').e(5, 5, 4, 2.6, '#e0a860').r(3, 4, 1, 2, '#fff0c8').r(6, 4, 1, 2, '#8a5424'),
+  coin: g => g.e(5, 5.4, 3, 3, '#8a6414').e(5, 5, 2.6, 2.6, '#ffd040').r(4, 3, 1, 3, '#fff6c0'),
+  pouch: g => g.e(5, 6.4, 4, 3.2, '#7a4ab0').e(4, 6, 2, 2, '#a878e0').r(3, 2, 4, 2, '#c9a24a').r(4, 0, 1, 2, '#7a4ab0').r(6, 1, 1, 1, '#7a4ab0'),
+  chest: g => g.r(0, 3, 10, 7, '#3a2414').r(1, 4, 8, 5, '#a8703a').r(1, 4, 8, 1, '#d8a060').r(0, 6, 10, 1, '#3a2414').r(4, 5, 2, 3, '#ffd040'),
+  pot: g => g.e(5, 6.4, 3.6, 3.2, '#5a3018').e(5, 6, 3.2, 2.8, '#a8643a').r(3, 1, 4, 2, '#7a4424').r(3, 5, 1, 2, '#d8986a')
+};
+for (const k in ITEM_BASE) if (!ICS[k]) regIcon(k, (GAME.icons || {})[k] || ITEM_BASE[k], 10);

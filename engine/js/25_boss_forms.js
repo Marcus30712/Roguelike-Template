@@ -95,7 +95,7 @@ function toastMorph(who, name, hint) {
   box.appendChild(d);
 }
 
-/* update가 변신하는 동안 이것만 부른다. 흩날리는 빛 말고는 아무것도 움직이지 않는다(퇴마사의 자세는 13_render의 drawHeroBody가 멈춰 그림) */
+/* update가 변신하는 동안 이것만 부른다. 흩날리는 빛 말고는 아무것도 움직이지 않는다(인물의 자세는 13_render의 drawHeroBody가 멈춰 그림) */
 function morphTick(dt) {
   const M = G.morph,
     e = M.e,
@@ -179,7 +179,7 @@ const bBeam = (x, y, a, len, w, t, o) =>
 const bCross = (x, y, a, len, w, t, o) =>
   bBeam(x - (Math.cos(a) * len) / 2, y - (Math.sin(a) * len) / 2, a, len, w, t, o);
 
-/* 요괴 탄 하나. o: spr 그림 · face 가는 쪽으로 돌려 그림 · ghost 닿지 않음 · path(q, dt, P) 제 길 · ev초마다 emit(q) */
+/* 적 탄 하나. o: spr 그림 · face 가는 쪽으로 돌려 그림 · ghost 닿지 않음 · path(q, dt, P) 제 길 · ev초마다 emit(q) */
 function bBul(x, y, a, sp, o) {
   ebul(x, y, a, sp, {
     r: 4,
@@ -305,9 +305,7 @@ function bBit(o) {
   });
 }
 
-/* =================== v23.6 제6~10막 새 기술의 도구 ===================
-   v23.2의 도구(08d: bRep · bBeam · bBul · bHop · bBit …)에 없는 것만 여기에 둔다.
-   그림은 13h. 규칙은 모두 새 기술만 쓴다: 예전 기술의 값과 차례는 건드리지 않는다 */
+/* ======================= 부채꼴 경고와 물건 떨어뜨리기 ======================= */
 
 const bArc = (x, y, r0, r, a, h, t, o) =>
   warn({
@@ -334,7 +332,7 @@ function arcHit(w, x, y, pr) {
   return w.h >= Math.PI || d <= pr || angDiff(Math.atan2(dy, dx), w.a) < w.h + Math.asin(Math.min(1, pr / d));
 }
 
-/* 퇴마사에게 걸린 것을 모두 푼다. e = 기술이 끊긴 보스(변신·필살기·쓰러짐). 부적이나 회생으로 되살아날 때는 기술이 이어지므로 e 없이 부른다.
+/* 인물에게 걸린 것을 모두 푼다. e = 기술이 끊긴 보스(변신·필살기·쓰러짐). 부적이나 회생으로 되살아날 때는 기술이 이어지므로 e 없이 부른다.
    예전 기술의 등불·바람·당김은 예전처럼 제 자리에서 치우므로, 새 기술이 건 것(shade · sky · hold · mag 표시)만 치운다 */
 function bossHold(e) {
   const {wind, pull} = G;
@@ -345,7 +343,7 @@ function bossHold(e) {
 }
 
 /* 기술에 붙어 있던 것(hold: 보스)을 거둔다: 맴도는 머리, 불 고리, 시곗바늘, 장자마리의 띠(e.sp)와 짝(e.tw),
-   그리고 v23.7부터 기술이 벌여 놓은 장판(늪·암초·얼음 가시)과 지쳐 멈춘 시간 */
+   그리고 부터 기술이 벌여 놓은 장판(늪·암초·얼음 가시)과 지쳐 멈춘 시간 */
 function bDrop(e) {
   for (const q of G.ebul) if (q.hold === e) q.life = 0;
   G.ezones = G.ezones.filter(z => z.hold !== e);
@@ -355,7 +353,7 @@ function bDrop(e) {
   G.bits = G.bits.filter(f => f.hold !== e);
 }
 
-/* 퇴마사가 가는 쪽으로 d칸 앞(서 있으면 제자리) */
+/* 인물이 가는 쪽으로 d칸 앞(서 있으면 제자리) */
 const ahead = d => {
   const P = G.P,
     k = P.moving ? d : 0;

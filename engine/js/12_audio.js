@@ -80,12 +80,12 @@ function bgmManifest() {
     .then(r => (r.ok ? r.json() : Promise.reject(new Error('bgm.json ' + r.status))))
     .then(m => {
       BGM.man = m;
-      // 오프라인 저장소(sw.js의 jtm-bgm)에서 이 목록에 없는 옛 곡 파일(지문이 바뀐 것)을 지움
+      // 오프라인 저장소(sw.js의 배경음 칸)에서 이 목록에 없는 옛 곡 파일(지문이 바뀐 것)을 지움
       try {
         const keep = new Set(Object.values(m.tracks || {}).map(t => t.file));
         if (window.caches)
           caches
-            .open(GAME.id + '-bgm')
+            .open(GAME.id + '@bgm')
             .then(c => c.keys().then(ks => ks.forEach(k => keep.has(k.url.split('/').pop()) || c.delete(k))))
             .catch(() => {});
       } catch (_) {}
@@ -105,7 +105,7 @@ function bgmLogFail(env) {
   return env.proto !== 'file:' && env.online !== false;
 }
 
-/* v21.2.1 받기 실패: 그 판 내내 막지 않고 30초 → 60초 → 120초(최대) 뒤 다시 받아 봄 · 오류 기록은 곡마다 한 번 */
+/* 받기 실패: 그 판 내내 막지 않고 30초 → 60초 → 120초(최대) 뒤 다시 받아 봄 · 오류 기록은 곡마다 한 번 */
 function bgmRetryOk(id, now = performance.now()) {
   const f = BGM.failed.get(id);
   return !f || now >= f.next;

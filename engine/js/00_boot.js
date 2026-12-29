@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 
-/* 씨앗 난수: 판의 일(요괴·드롭·선택지·피해)은 rand()·rnd(), 보이기만 하는 것(그리기·소리·잔상)은 vrand()·vrnd().
+/* 씨앗 난수: 판의 일(적·드롭·선택지·피해)은 rand()·rnd(), 보이기만 하는 것(그리기·소리·잔상)은 vrand()·vrnd().
    newGame이 씨앗(G.seed)으로 판 난수를 새로 만든다. 같은 씨앗이면 그리기·기기 빠르기·절약 모드와 상관없이 같은 판.
    시험이 Math.random을 바꿔 두면 rand()도 그것을 따른다(옛 시험이 난수를 고정하던 방식 그대로). */
 const NATIVE_RANDOM = Math.random;
@@ -31,7 +31,7 @@ const cvs = $('#game'),
 const buf = document.createElement('canvas'),
   b = buf.getContext('2d');
 
-/* 두고 쓰는 그림(요괴·땅·빛·표)은 모두 keepCanvas로 만든다.
+/* 두고 쓰는 그림(적·땅·빛·표)은 모두 keepCanvas로 만든다.
    크롬은 그래픽 장치가 다시 시작되면(드라이버 오류·절전·기억 부족) 캔버스의 그림을 말없이 지운다. 보통 메모리에 두라고 한 캔버스도 지워진다(크롬 159에서 확인).
    그래서 다 그린 뒤 점의 사본을 들고 있다가, 되살아났다는 신호(contextrestored)가 오면 그 자리에 다시 채운다.
    willReadFrequently는 사본을 뜰 때 그래픽 장치를 기다리지 않게 한다. 매 장면 새로 그리는 것(buf·cvs·밤 배경)과 잠깐 쓰는 것(feSnap)은 사본이 필요 없다.
@@ -84,7 +84,7 @@ let LANG = 'ko';
 
 let tMissed = false;
 
-// v18.1: 간체 사전이 다 채워져 시작 화면·설정에 언어 단추를 연다
+// 간체 사전이 다 채워져 시작 화면·설정에 언어 단추를 연다
 const FD = () => (LANG === 'zh' ? '"Noto Serif SC","Songti SC","SimSun",serif' : GAME.fontCanvas || 'serif'); // 캔버스 제목 글꼴
 
 // 캔버스 제목 글꼴(간체는 간체 글꼴 먼저)
@@ -115,7 +115,8 @@ function term(k) {
   return arguments.length > 1 ? undefined : '{' + k + '}';
 }
 function fillT(s, v, ko = true) {
-  return s.replace(/\{(\w+)(?::(을|를|이|가|은|는|과|와|으로|로))?\}/g, (m, k, j) => {
+  const cap = LANG === 'en' && /^\{[a-z]+\}/.test(s) && !(v && s.slice(1, s.indexOf('}')) in v); // 낱말로 시작하는 영어 문장은 첫 글자를 크게
+  const out = s.replace(/\{(\w+)(?::(을|를|이|가|은|는|과|와|으로|로))?\}/g, (m, k, j) => {
     const w = v && k in v ? v[k] : term(k);
     if (w === undefined) return m;
     const x = String(w);
@@ -126,6 +127,7 @@ function fillT(s, v, ko = true) {
     const p = JOSA[j];
     return x + (jg ? p[0] : p[1]);
   });
+  return cap ? out[0].toUpperCase() + out.slice(1) : out;
 }
 
 //i18n-skip 조사 고르기(번역하지 않음)

@@ -1,4 +1,4 @@
-/* 출정이 끝날 때 받는 엽전. 흉괘는 줍는 엽전(G.mods.coin)과 함께 막·처치·평정 보너스에도 장마다 ×HYUNG_COIN(v21.2 검토) */
+/* 판이 끝날 때 받는 돈: 주운 것 + 처치 · 막 · 완주 보너스, 난이도로 곱한다 */
 function runEarned(cleared) {
   return Math.round(
     (G.coins + Math.floor(G.kills / 25) + G.stage * 15 + (cleared ? 150 : 0)) * DIFFS[G.diff].coin
@@ -36,16 +36,15 @@ function mergeRun() {
 /* ======================= level-up options ======================= */
 const jobHas = (d, c) => d.job === c || !!(d.also && d.also.includes(c));
 
-// v17.4: also = 함께 쓰는 퇴마사(명태: 무당·상인, 상인 됫박의 진화 짝)
+// also = 함께 쓰는 인물들
 const jobOk = d => !d.job || jobHas(d, G.cid);
 
 const wUnlocked = id => !WD[id].lock || unlocked('w:' + id);
 
-/* v20.6 칸 줄이기 · 2단계 성장(설계 docs/specs/2026-11-06-칸-줄이기-2단계-성장-v20.6.md) */
 const W_SLOTS = 4,
-  // 무기(type w) 칸(예전 6)
+  // 무기(type w) 칸
   P_SLOTS = 4,
-  // 보패 칸(예전 6)
+  // 보조 물건 칸
   STAGE_CHEST = 2;
 
 // 막 끝 상자 강화 수(예전 3, 삼재 +1은 그대로)
@@ -153,7 +152,7 @@ function genOptions() {
   return picks.map(decorate);
 }
 
-/* v18.6.2 가진 무기·기술의 아이콘 칸: 단계 그림이 있는 무기(방패)만 단계 그림, 직업 기술·다른 무기는 예전 iconHTML(직업 기술은 도장) */
+/* 가진 무기·기술의 아이콘 칸: 단계 그림이 있는 무기(방패)만 단계 그림, 직업 기술·다른 무기는 예전 iconHTML(직업 기술은 도장) */
 function wIconHTML(w) {
   const d = WD[w.id];
   return d && d.lvName ? `<img src="${wIcon(w)}" alt="">` : iconHTML(w.id);
@@ -165,7 +164,7 @@ function iconHTML(id) {
   return `<img src="${ICON[id]}" alt="">`;
 }
 
-/* v17.4 진화 짝 강조: 무기 카드는 짝 보패를 가졌는지, 보패 카드는 그 보패와 짝인 무기를 가졌는지 보여 준다.
+/* 진화 짝 강조: 무기 카드는 짝 물건을 가졌는지, 물건 카드는 그것과 짝인 무기를 가졌는지 보여 준다.
    evoState → {kind:'w'|'p', pair(강조할지), ready(상자를 열면 진화), rows:[{wid,pid,own,lv,evoName}]} · 진화했거나 짝이 없으면 null */
 function evoState(o) {
   if (!G) return null;
@@ -429,14 +428,14 @@ const wIcon = w => ICON[w.id];
 /* ======================= screens ======================= */
 const ARM_MS = 500;
 
-// 입력 보호: 고르기 창이 열린 뒤 0.5초 동안 누름 무시(프로젝트 규칙 0.3~0.6초, v17.2에서 0.18초 → 0.5초로 되돌림)
+// 입력 보호: 고르기 창이 열린 뒤 0.5초 동안 누름 무시(프로젝트 규칙 0.3~0.6초, 에서 0.18초 → 0.5초로 되돌림)
 const PICK_SCREENS = new Set(['levelup', 'adv', 'chest']);
 
 let armUntil = 0;
 
-/* v23.9 빠르게 두 번 누르면 둘째 누름이 새로 열린 창의 같은 자리에 떨어진다(「수련 도장」을 두 번 누르니 수련을 사 버림).
+/* 빠르게 두 번 누르면 둘째 누름이 새로 열린 창의 같은 자리에 떨어진다(「수련 도장」을 두 번 누르니 수련을 사 버림).
    누름 하나로 창이 바뀐 지 0.4초 안에 같은 자리에 온 누름은 버린다. 저절로 열린 창의 첫 누름은 버리지 않는다. 거는 곳은 아래의 #overlay click
-   v23.10 판의 단추(소리 · 상태 · 정지)에도 건다: 「출정」이 화면 아래의 같은 자리에 와서, 두 번 누르면 막 시작한 판의 소리가 꺼지거나 멈췄다 */
+   판의 단추(소리 · 상태 · 정지)에도 건다: 「판」이 화면 아래의 같은 자리에 와서, 두 번 누르면 막 시작한 판의 소리가 꺼지거나 멈췄다 */
 const GHOST_MS = 400;
 
 let tapOn = false,
@@ -483,7 +482,7 @@ function show(id) {
 
 const armed = () => performance.now() >= armUntil;
 
-/* v16.3 고르기 창 터치: 다른 손가락이 화면에 닿아 있으면(이동 중) 휴대폰 브라우저가 탭을 클릭으로 보내지 않는다.
+/* 고르기 창 터치: 다른 손가락이 화면에 닿아 있으면(이동 중) 휴대폰 브라우저가 탭을 클릭으로 보내지 않는다.
    고르기 창에서는 같은 버튼 위에서 손가락을 떼면 바로 누른 것으로 처리하고, 뒤따르는 클릭은 한 번 걸러 두 번 처리되지 않게 한다. */
 {
   const ov = $('#overlay'),
@@ -906,7 +905,7 @@ function fmtT(t) {
   return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
 }
 
-// v23.13
+// 
 $('#chestOk').onclick = () => {
   const cb = chestCb;
   chestCb = null;
@@ -980,7 +979,6 @@ $('#bnBtn').onclick = () => {
 
 let shutAt = -1e9;
 
-// v23.13 글쇠로 책장이나 장면을 덮은 때. 바로 뒤의 둘째 Space가 신내림을 쓰지 않게
 addEventListener('keydown', e => {
   if (e.target && e.target.className === 'codein') return;
   keys[e.code] = true;
@@ -1028,7 +1026,7 @@ addEventListener('blur', () => {
   if (G && !G.over && !modal) openPause();
 });
 
-/* v18.6.3 이동 손가락이 「눌린 채」 남지 않게: 손을 뗀 알림을 놓치면(휴대폰 제어 센터·알림·창 전환 등) 예전에는 이동이 끝없이 남고 새 터치도 막혔다.
+/* 이동 손가락이 「눌린 채」 남지 않게: 손을 뗀 알림을 놓치면(휴대폰 제어 센터·알림·창 전환 등) 예전에는 이동이 끝없이 남고 새 터치도 막혔다.
    ① 새로 누를 때 남은 이동의 손가락이 이미 화면에 없으면(붙잡기 풀림 · 켜진 손가락 목록에 없음) 버리고 새 손가락이 맡는다
    ② 화면의 손가락이 하나도 없다는 터치 알림(touches 0)이 오면 이동을 푼다 ③ 창이 초점을 잃거나 가려지면 푼다 ④ 어느 요소에서 떼든 같은 손가락이면 푼다 */
 const PTR = new Set();
@@ -1153,7 +1151,7 @@ function toast(t, cls = '') {
   box.innerHTML = '';
   box.appendChild(d);
 }
-/* hint = 피하는 법 한 줄(v23.2, 없으면 이름만) */
+/* hint = 피하는 법 한 줄 */
 function toastUlt(who, name, hint) {
   const d = document.createElement('div');
   d.className = 'ult';

@@ -14,17 +14,18 @@ defWeapon('slash', {
   name: '밤칼',
   icon: icon.slash,
   motion: ['swing', 'sword'],
-  desc: ['바라보는 쪽을 넓게 벤다.', '피해 +20%', '뒤쪽도 함께 벤다', '거리 +10%', '피해 +25%, 빨라짐'],
+  desc: ['가까운 적 쪽을 넓게 벤다.', '피해 +20%', '뒤쪽도 함께 벤다', '거리 +10%', '피해 +25%, 빨라짐'],
   evo: 'oil',
   evoName: '불칼',
   evoDesc: '사방을 한꺼번에 베고 불씨를 남긴다.',
   upd(w, dt, P) {
     if ((w.t -= dt) > 0) return;
-    const dmg = (w.evo ? 46 : L5(w, [17, 20, 22, 24, 30])) * P.might,
-      rng = (w.evo ? 54 : L5(w, [34, 35, 36, 40, 42])) * P.area,
-      a = P.face > 0 ? 0 : Math.PI;
+    const dmg = (w.evo ? 28 : L5(w, [17, 19, 20, 22, 26])) * P.might,
+      rng = (w.evo ? 50 : L5(w, [34, 35, 36, 40, 42])) * P.area,
+      e = nearest(P.x, P.y, rng + 20),
+      a = e ? angTo(P, e) : P.face > 0 ? 0 : Math.PI;
     (w.evo ? [0, 1.57, 3.14, -1.57] : w.lv >= 3 ? [a, a + Math.PI] : [a]).forEach((d, i) => slash(P.x, P.y, d, rng, dmg, 0.85, i * 0.08));
-    if (w.evo) zone({x: P.x, y: P.y + 4, r: 26 * P.area, life: 2 * P.dur, dmg: 7 * P.might, mat: 'ember', col: '#ff9a3a'});
+    if (w.evo) zone({x: P.x, y: P.y + 4, r: 26 * P.area, life: 2 * P.dur, dmg: 5 * P.might, mat: 'ember', col: '#ff9a3a'});
     w.t = L5(w, [1.35, 1.3, 1.2, 1.15, 1]) * P.cd;
   }
 });

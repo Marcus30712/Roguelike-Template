@@ -44,7 +44,7 @@ function diffChips(box, desc, after) {
 /* ── 시작 화면 ── */
 let titleView = null;
 
-// 카드에 보이는 퇴마사(잠긴 것도 됨). null이면 고른 퇴마사. 다른 창에 가면 show()가 비운다
+// 카드에 보이는 인물(잠긴 것도 됨). null이면 고른 인물. 다른 창에 가면 show()가 비운다
 const FACES = {};
 
 // 이름표 → 얼굴 단추. 누를 때마다 새로 만들면 그림이 깜빡이고 글쇠로 옮겨 온 자리를 잃는다
@@ -57,7 +57,7 @@ function titleFaces() {
   }));
 }
 
-/* 얼굴을 누름: 열린 퇴마사면 고르고, 잠긴 퇴마사면 여는 방법만 보인다(고른 퇴마사는 그대로) */
+/* 얼굴을 누름: 열린 인물면 고르고, 잠긴 인물면 여는 방법만 보인다(고른 인물은 그대로) */
 function pickFace(id) {
   titleView = id;
   if (unlocked('char:' + id)) selChar = id;
@@ -65,6 +65,9 @@ function pickFace(id) {
 }
 
 function drawFaces() {
+  const N = Object.keys(CHARS).length;
+  $('#chars').hidden = N < 2; // 한 사람뿐이면 고를 것이 없다
+  $('#chars').style.setProperty('--heroes', Math.min(7, Math.max(N, 4)));
   for (const {id, open, sel} of titleFaces()) {
     let bt = FACES[id];
     if (!bt) {
@@ -116,7 +119,7 @@ function drawCard() {
   return open;
 }
 
-/* 시작 화면을 한 장에 담는다: 넘칠 때만 한 단계씩 줄인다. f1 난이도 설명을 뺌 → f2 소개 글도 뺌 → f3 간격과 단추를 촘촘히(shell.html의 v23.9 묶음).
+/* 시작 화면을 한 장에 담는다: 넘칠 때만 한 단계씩 줄인다. f1 난이도 설명을 뺌 → f2 소개 글도 뺌 → f3 간격과 단추를 촘촘히(shell.html의 묶음).
    화면 높이로 어림하지 않고 실제로 잰다: 안전 여백 · 글꼴 · 언어 · 알림에 따라 필요한 높이가 저마다 다르다. 펴 둔 코드 칸은 세지 않는다.
    끝나면 배경의 달이 비켜설 자리(titleTop · titleRight · titleEdge)도 적어 둔다 */
 function fitTitle() {

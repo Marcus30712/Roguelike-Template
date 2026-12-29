@@ -4,7 +4,7 @@ defFoe('blot', {
   desc: '떼 지어 굴러 오는 작은 그림자.',
   rank: 'mob',
   ai: 'swarm',
-  hp: 6, spd: 32, dmg: 4, r: 4, xp: 1,
+  hp: 9, spd: 33, dmg: 7, r: 4, xp: 1,
   art: mobArt(14, 13, (c, f) => {
     const y = f === 1 ? 1 : 0;
     c.e(1, 3 + y, 13, 12, '#4a3a6a').e(2, 2 + y, 10, 9, '#6a54a0').e(3, 3 + y, 7, 6, '#8f78c8').r(8, 6 + y, 2, 2, '#fff0b0').r(11, 6 + y, 1, 2, '#fff0b0');
@@ -18,7 +18,7 @@ defFoe('bat', {
   rank: 'mob',
   ai: 'zig',
   fly: 1,
-  hp: 10, spd: 34, dmg: 5, r: 5, xp: 2,
+  hp: 13, spd: 36, dmg: 8, r: 5, xp: 2,
   art: mobArt(22, 14, (c, f) => {
     const w = f === 1 ? 4 : f === 2 ? -3 : 0;
     c.p([[9, 5], [1, 1 + w], [0, 8 + w], [4, 7], [9, 10]], '#5a3a4a').p([[13, 5], [21, 1 + w], [22, 8 + w], [18, 7], [13, 10]], '#5a3a4a');
@@ -31,7 +31,7 @@ defFoe('horn', {
   desc: '잠깐 웅크렸다가 곧장 들이받는다.',
   rank: 'mob',
   ai: 'charge',
-  hp: 20, spd: 28, dmg: 7, r: 7, xp: 3,
+  hp: 28, spd: 30, dmg: 11, r: 7, xp: 3,
   art: mobArt(26, 18, (c, f) => {
     const y = f === 2 ? 3 : 0,
       s = f === 1 ? 2 : f === 3 ? 4 : 0;
@@ -45,7 +45,7 @@ defFoe('gargoyle', {
   name: '돌지기',
   desc: '떨어진 돌 자리에 금이 간다. 성나면 넓게 내려친다.',
   rank: 'elite',
-  hp: 90, spd: 22, dmg: 12, r: 10, xp: 40,
+  hp: 110, spd: 24, dmg: 18, r: 10, xp: 40,
   act(e, dt, P) {
     e.et -= dt;
     if (e.eact) {

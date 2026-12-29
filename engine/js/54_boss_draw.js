@@ -14,9 +14,8 @@ function bitPic(name, k = 0) {
   return BIT_PICS[name + i] || (BIT_PICS[name + i] = (Array.isArray(A) ? A[i] : A)());
 }
 
-/* ======================= v23.2 새 막 보스 그리기 =======================
-   그림과 그림 고르기는 02b에 있다. 여기서는 판의 난수(rand·rnd)를 쓰지 않는다 */
-/* 이 막에 나올 큰 그림을 나오는 차례대로: 엘리트 → 중간 보스 → 그 뒤의 엘리트 → 막 보스 (v23.5) */
+/* ======================= 큰 보스 그리기 ======================= 판의 난수(rand·rnd)를 쓰지 않는다 */
+/* 이 막에 나올 큰 그림을 나오는 차례대로: 엘리트 → 중간 보스 → 그 뒤의 엘리트 → 막 보스 */
 function warmIds() {
   if (G.boss) return [G.boss.kind];
   const s = curStg();
@@ -55,7 +54,7 @@ function bossFlash(e) {
   return G.time - e.wt < 0.07;
 }
 
-/* 몸: 늘 퇴마사 쪽을 보고, 달리는 동안에는 가는 쪽을 본다 */
+/* 몸: 늘 인물 쪽을 보고, 달리는 동안에는 가는 쪽을 본다 */
 function bossBody(e, s) {
   const left = !isFront(e) && (e.dash ? Math.cos(e.dash.a) < 0 : G.P.x < e.x),
     x = e.x + (G.morph && G.morph.e === e ? vrnd(-1.5, 1.5) : 0);
@@ -110,6 +109,22 @@ function blitPic(s, x, y, rot, a, flip) {
 const turnTo = (dx, dy) => (dx < 0 ? [Math.atan2(-dy, -dx), true] : [Math.atan2(dy, dx), false]);
 
 const BIT_DRAW = {
+  // 부채꼴이 터진 순간
+  burst(f, u) {
+    const k = u / f.life;
+    b.globalAlpha = 0.75 * (1 - k);
+    b.fillStyle = k < 0.35 ? '#fff6e0' : zHex(f.w.col, '#ff3a2a');
+    arcPath(f.w, f.w.r0, f.w.r);
+    b.fill();
+  },
+  // 땅속에서 솟는다: at초에 다 올라온다
+  pop(f, u, s) {
+    const q = clamp((u / f.at - 0.55) / 0.45, 0, 1),
+      h = Math.round(s.n.height * q);
+    if (!h) return;
+    b.globalAlpha = f.stay ? clamp((f.life - u) / 0.3, 0, 1) : clamp(1 - (u - f.at) / 0.35, 0, 1);
+    b.drawImage(s.n, 0, 0, s.n.width, h, R(f.x - s.n.width / 2), R(f.y + 12 - h), s.n.width, h);
+  },
   drop(f, u, s) {
     const q = clamp((u / f.at - 0.55) / 0.45, 0, 1);
     if (!q) return;
@@ -161,7 +176,7 @@ function drawBits() {
   b.globalAlpha = 1;
 }
 
-/* 제 그림이 있는 요괴 탄. 떠서 기다리는 동안(닿지 않음)은 흐리게, 달려들기 직전에 또렷해진다 */
+/* 제 그림이 있는 적 탄. 떠서 기다리는 동안(닿지 않음)은 흐리게, 달려들기 직전에 또렷해진다 */
 function drawBossBul(q) {
   const [rot, flip] = q.face ? turnTo(q.vx, q.vy) : [0, false];
   blitPic(bitPic(q.spr, Math.floor(G.time * 9 + (q.sd || 0))), q.x, q.y, rot, q.ghost && q.wait > 0.3 ? 0.5 : 1, flip);

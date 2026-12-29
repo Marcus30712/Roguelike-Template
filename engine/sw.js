@@ -4,7 +4,7 @@ const CACHE = '%CACHE%',
   CORE = %CORE%;
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 /* 같은 주소에 다른 게임이 있을 수 있으니 이 게임의 옛 저장본만 지운다 */
-const mine = k => k.startsWith(CACHE.replace(/[^-]*$/, ''));
+const mine = k => k.startsWith(CACHE.split('@')[0] + '@');
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => mine(k) && k !== CACHE && k !== BGM).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const keepFirst = (name, r) => caches.open(name).then(c => c.match(r).then(hit => hit || fetch(r).then(res => (res.ok || res.type === 'opaque' ? c.put(r, res.clone()) : 0, res))));
 self.addEventListener('fetch', e => {

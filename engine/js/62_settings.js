@@ -246,7 +246,7 @@ if (
   });
 }
 
-/* v19.8 저장 코드: 복사는 지금 진행을 글상자에 채워 클립보드로(안 되면 글상자를 골라 둠), 불러오기는 글상자의 코드를 확인한 뒤 다시 시작 */
+/* 저장 코드: 복사는 지금 진행을 글상자에 채워 클립보드로(안 되면 글상자를 골라 둠), 불러오기는 글상자의 코드를 확인한 뒤 다시 시작 */
 $('#saveCodeCopy').onclick = () => {
   const a = $('#saveCodeText'),
     n = $('#saveCodeN'),
@@ -260,7 +260,7 @@ $('#saveCodeCopy').onclick = () => {
   );
 };
 
-/* v20.7 불러오기 흐름 하나(저장 코드 글상자·저장 파일이 함께 씀): 'bad' 맞지 않음 · 'cancel' 아니요 · 'ok' 바꿈(부른 쪽이 다시 시작) · 'fail' */
+/* 불러오기 흐름 하나(저장 코드 글상자·저장 파일이 함께 씀): 'bad' 맞지 않음 · 'cancel' 아니요 · 'ok' 바꿈(부른 쪽이 다시 시작) · 'fail' */
 function saveLoadFlow(code) {
   const s = saveDecode(code);
   if (!s) return 'bad';
@@ -286,7 +286,7 @@ $('#saveCodeLoad').onclick = () => {
   else if (r === 'fail') n.textContent = _t('불러오지 못했습니다');
 };
 
-/* v20.7 저장 파일 내보내기·가져오기 */
+/* 저장 파일 내보내기·가져오기 */
 $('#saveFileOut').onclick = () => {
   const n = $('#saveFileN'),
     name = saveFileName();
@@ -334,7 +334,7 @@ $('#saveFilePick').onchange = e => {
   rd.readAsText(f);
 };
 
-/* v20.7 오프라인 표시 · 홈 화면에 추가 */
+/* 오프라인 표시 · 홈 화면에 추가 */
 let swReady = false,
   installEv = null;
 
@@ -413,7 +413,7 @@ $('#a2hsBtn').onclick = () => {
   } else $('#a2hsSteps').hidden = !$('#a2hsSteps').hidden;
 };
 
-/* v20.4 저장 코드를 불러오기 전 진행으로 되돌리기: 되돌릴 진행이 있을 때만 단추를 보임 */
+/* 저장 코드를 불러오기 전 진행으로 되돌리기: 되돌릴 진행이 있을 때만 단추를 보임 */
 function saveUndoShow() {
   let has = false;
   try {
@@ -432,7 +432,7 @@ $('#saveCodeUndo').onclick = () => {
 $('#resetBtn').onclick = () => {
   if (
     !confirm(
-      _t('엽전·과업·해금·본부·기록관을 모두 지우고 처음(선비만)부터 다시 시작합니다. 되돌릴 수 없습니다. 지울까요?')
+      _t('최고 기록과 설정을 모두 지우고 처음부터 다시 시작합니다. 되돌릴 수 없습니다. 지울까요?')
     )
   )
     return;

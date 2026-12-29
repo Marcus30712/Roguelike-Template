@@ -12,7 +12,7 @@ function botMove() {
     }
     for (const q of G.ebul) for (const t of [0.15, 0.35, 0.6]) { const d = Math.hypot(q.x + q.vx * t - x, q.y + q.vy * t - y); if (d < 14) s += 40; }
     for (const z of G.ezones) if (Math.hypot(x - z.x, y - z.y) < z.r + 4) s += 40;
-    for (const e of G.enemies) { if (e.dead || e.prop || e.hidden) continue; const d = Math.hypot(e.x - x, e.y - y) - e.r; if (d < 26) s += (26 - d) * (e.boss ? 3 : 1); }
+    for (const e of G.enemies) { if (e.dead || e.prop || e.hidden) continue; const d = Math.hypot(e.x - x, e.y - y) - e.r; if (d < 22) s += (22 - d) * (e.boss ? 4 : 1.6); }
     return s;
   };
   let gx = 0, gy = 0, gd = 1e9;
@@ -22,7 +22,7 @@ function botMove() {
     const a = (i / 12) * TAU, k = i < 0 ? 0 : 1, x = P.x + Math.cos(a) * 24 * k, y = P.y + Math.sin(a) * 24 * k;
     let s = danger(x, y) + BOT_R() * 0.5;
     if (gd < 1e9) s += Math.hypot(gx - x, gy - y) * 0.12;
-    else if (foe) s += Math.abs(Math.hypot(foe.x - x, foe.y - y) - 45) * 0.08;
+    else if (foe) s += Math.abs(Math.hypot(foe.x - x, foe.y - y) - 30) * 0.1;
     if (s < bs) { bs = s; best = [Math.cos(a) * k, Math.sin(a) * k]; }
   }
   keys.ArrowRight = best[0] > 0.3; keys.ArrowLeft = best[0] < -0.3; keys.ArrowDown = best[1] > 0.3; keys.ArrowUp = best[1] < -0.3;

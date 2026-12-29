@@ -98,7 +98,7 @@ def build(name):
         'index.html': html,
         'version.json': json.dumps({'ver': ver}) + '\n',
         'manifest.webmanifest': json.dumps({'id': './', 'name': title, 'short_name': title, 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': color, 'theme_color': color, 'icons': icons}, ensure_ascii=False, indent=2) + '\n',
-        'sw.js': read(ROOT / 'engine/sw.js').replace('%CACHE%', f'{gid}-{ver}').replace('%BGM%', f'{gid}-bgm').replace('%CORE%', json.dumps(['./', './index.html', './manifest.webmanifest'] + (['./icon.png'] if icon else []))),
+        'sw.js': read(ROOT / 'engine/sw.js').replace('%CACHE%', f'{gid}@{ver}').replace('%BGM%', f'{gid}@bgm').replace('%CORE%', json.dumps(['./', './index.html', './manifest.webmanifest'] + (['./icon.png'] if icon else []))),
     }
     if icon:
         out['icon.png'] = (theme / 'icon.png').read_bytes()

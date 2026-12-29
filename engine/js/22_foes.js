@@ -17,7 +17,7 @@ function mobWarm() {
 }
 
 const MOB_NEAR = 26,
-  // 퇴마사와 이만큼 가까우면 덤벼드는 자세
+  // 인물과 이만큼 가까우면 덤벼드는 자세
   MOB_SHOT = 170 + 14;
 
 // 던질 수 있는 거리 170에 0.3초쯤 다가올 걸음을 더함: 벼르며 온 것은 사거리에 들자마자 던지므로 그 앞에 자세를 보인다
@@ -45,7 +45,7 @@ function mobFrame(e) {
   return p || e.frz > 0 ? p : Math.sin(e.bob * (e.ai === 'swarm' ? 3 : 2)) > 0 ? 1 : 0;
 }
 
-/* 보는 쪽(참이면 왼쪽). 늘 퇴마사를 보고, 웅크리고 달려드는 동안에는 달려들 쪽을 본다. 쓰러진 몸(12c)도 이대로 눕는다 */
+/* 보는 쪽(참이면 왼쪽). 늘 인물을 보고, 웅크리고 달려드는 동안에는 달려들 쪽을 본다. */
 const mobFlip = e => (e.cs ? e.cdx < 0 : G.P.x < e.x);
 
 /* 피해 숫자가 솟는 높이: 얼굴을 가리지 않게 머리께에서 */
@@ -61,14 +61,13 @@ function pickEliteId() {
   return s.elite2 && EN[s.elite2] && G.midDone && !G.mid ? s.elite2 : s.elite;
 }
 
-// 설화 출정은 막의 짜임을 바꾸지 않게 기존 엘리트(검토 지적)
 function eliteFrame(e) {
   if (mobLook(e)) return mobFrame(e);
   if (e.eact || e.cs || (!EN[e.kind].act && (e.et < 0.35 || e.et > 3.2))) return 2;
   return Math.floor(((G && G.time) || 0) / 0.25) % 2;
 }
 
-/* 행동 전 경고(0.6~1초) — 퇴마사 쪽 피해는 없다(표시만) */
+/* 행동 전 경고(0.6~1초) — 인물 쪽 피해는 없다(표시만) */
 function eWarn(x, y, r, t, by) {
   warn({
     x,

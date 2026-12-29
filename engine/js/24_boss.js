@@ -1,6 +1,7 @@
 /* 누구나 쓰는 보스 기술. borrow = 어려움에서 다른 보스가 빌려 써도 되는 것. 테마는 defBossSkill로 더한다 */
 const BSK_BASE = {
   slam: {
+    borrow: 1,
     label: '내려찍기',
     start(e) {
       e.k = 3;
@@ -25,6 +26,7 @@ const BSK_BASE = {
     mv: 0.4
   },
   ring: {
+    borrow: 1,
     label: '사방 탄',
     start(e) {
       e.k = 3;
@@ -54,6 +56,7 @@ const BSK_BASE = {
     mv: 0
   },
   charge: {
+    borrow: 1,
     label: '돌진',
     start(e) {
       e.k = 0.75;
@@ -89,6 +92,7 @@ const BSK_BASE = {
     mv: 0
   },
   orbs: {
+    borrow: 1,
     label: '쫓는 구슬',
     start(e) {
       for (let i = 0; i < 6; i++)
@@ -106,6 +110,7 @@ const BSK_BASE = {
     mv: 0.5
   },
   dash3: {
+    borrow: 1,
     label: '삼연 질주',
     start(e) {
       e.k = 3;
@@ -147,7 +152,8 @@ const BSK_BASE = {
     },
     mv: 0
   },
-  tailFan: {
+  fan: {
+    borrow: 1,
     label: '부채꼴 탄',
     start(e) {
       e.k = 3;
@@ -166,6 +172,7 @@ const BSK_BASE = {
     mv: 0.3
   },
   spiral: {
+    borrow: 1,
     label: '물줄기 소용돌이',
     start(e) {
       e.k = 2.4;
@@ -188,6 +195,7 @@ const BSK_BASE = {
     mv: 0.2
   },
   pillars: {
+    borrow: 1,
     label: '물기둥',
     start(e) {
       const P = G.P;
@@ -218,6 +226,7 @@ const BSK_BASE = {
     mv: 0.3
   },
   blink: {
+    borrow: 1,
     label: '그림자 걸음',
     start(e) {
       e.k = 3;
@@ -240,6 +249,7 @@ const BSK_BASE = {
     mv: 0
   },
   ring2: {
+    borrow: 1,
     label: '혼불 고리',
     start(e) {
       e.k = 3;
@@ -259,6 +269,7 @@ const BSK_BASE = {
     mv: 0.5
   },
   hail: {
+    borrow: 1,
     label: '우박',
     start(e) {
       e.k = 2.4;

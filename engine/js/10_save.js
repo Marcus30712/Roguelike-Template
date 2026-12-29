@@ -1,4 +1,3 @@
-/* 설화 기록 바로잡기: 빠진 칸 채우기, 조각 0~3, 완주한 설화의 빛깔만 인정 */
 /* 저장 값의 모양이 틀어져도(문자열·숫자·배열) 객체로 바로잡는다. 완주 기록은 숫자 best·n이 있는 것만 남긴다 */
 function plainObj(o) {
   return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
@@ -9,8 +8,8 @@ const SAVE_KEY = GAME.saveKey,
   SAVE_BROKEN = SAVE_KEY + '-broken',
   SAVE_UNDO = SAVE_KEY + '-undo';
 
-// v20.4 저장 코드를 불러오기 전 진행
-/* v19.8 저장 지키기: 제대로 읽힌 저장은 -bak 칸에 한 벌 더 둔다. 읽을 수 없는 저장은 지우지 않고 -broken 칸에 옮긴 뒤 -bak으로 시작한다
+// 저장 코드를 불러오기 전 진행
+/* 저장 지키기: 제대로 읽힌 저장은 -bak 칸에 한 벌 더 둔다. 읽을 수 없는 저장은 지우지 않고 -broken 칸에 옮긴 뒤 -bak으로 시작한다
    (예전에는 깨진 저장을 만나면 새 저장으로 시작해 곧바로 덮어써, 진행이 영영 사라졌다) */
 function saveParse(raw) {
   try {
@@ -67,8 +66,7 @@ meta.stats = meta.stats || {};
 
 meta.seen = meta.seen || {};
 
-// v21.2 흉괘를 낀 채 깬 종류
-/* 설정 기본값 합치기(옛 저장에 없는 칸은 기본값 · 있는 값은 그대로) — v21.0 배경음 bgm 60 */
+/* 설정 기본값 합치기(옛 저장에 없는 칸은 기본값 · 있는 값은 그대로) — 배경음 bgm 60 */
 function metaSetDefaults(set) {
   return Object.assign(
     {
@@ -93,12 +91,12 @@ function metaSetDefaults(set) {
 meta.set = metaSetDefaults(meta.set);
 
 /* 설정 값 바로잡기: 고를 수 있는 값이 아니면 기본으로 */
-/* v17.1 2배 정밀 그리기: 캐릭터·요괴 크기가 기본이 아니고, 절약 모드가 아니고, 느려짐으로 끄지 않았을 때 */
+/* 2배 정밀 그리기: 캐릭터·적 크기가 기본이 아니고, 절약 모드가 아니고, 느려짐으로 끄지 않았을 때 */
 function hdOn() {
   return meta.set.ent > 1 && !LOW && !entOff;
 }
 
-/* v17.1 그림 배율: 펫(인자 없음)은 설정값, 퇴마사·견습·전우치는 13_render의 heroK(1.5배까지), 새 그림의 졸개와 보스의 분신도 1.5배까지, 따로 그리는 큰 보스는 1배. 판정(r)은 건드리지 않는다 */
+/* 그림 배율: 설정의 「인물·적 크기」. 졸개는 1.5배까지, 따로 그리는 엘리트와 큰 보스는 1배. 맞는 자리(r)는 건드리지 않는다 */
 function entK(e) {
   if (!hdOn()) return 1;
   const k = meta.set.ent;
@@ -125,7 +123,7 @@ normSet();
 
 let entOff = false;
 
-// v17.1 느려짐 감지가 이번 실행에서 캐릭터·요괴 크기를 끈 상태(저장값은 그대로)
+// 느려짐 감지가 이번 실행에서 캐릭터·적 크기를 끈 상태(저장값은 그대로)
 let LOW = false,
   autoLow = false;
 
@@ -154,7 +152,7 @@ meta.extra = meta.extra || {
 
 meta.upB = meta.upB || {};
 
-/* v20.1 주소에 ?seed=숫자를 붙이면 모든 판을 그 씨앗으로 시작한다(오류 기록의 씨앗으로 같은 판을 다시 보기) */
+/* 주소에 ?seed=숫자를 붙이면 모든 판을 그 씨앗으로 시작한다(오류 기록의 씨앗으로 같은 판을 다시 보기) */
 let URL_SEED = null;
 
 try {
@@ -172,7 +170,7 @@ function saveMeta() {
   } catch (e) {}
 }
 
-/* v19.8 저장 코드: 진행 전체를 「게임 머리말:」+base64(UTF-8 JSON) 글자로. 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 한다 */
+/* 저장 코드: 진행 전체를 「게임 머리말:」+base64(UTF-8 JSON) 글자로. 브라우저 저장이 지워져도, 다른 기기에서도 붙여넣어 이어 한다 */
 const SAVE_CODE_HEAD = GAME.id.toUpperCase().replace(/[^A-Z0-9]/g, '') + '1:'; // 게임마다 달라, 다른 게임의 코드는 읽지 않는다
 
 function saveCode() {
@@ -197,7 +195,7 @@ function saveDecode(code) {
   }
 }
 
-/* v20.7 저장 파일: 내용은 저장 코드 그대로(메모 앱을 거쳐 앞뒤 글·줄바꿈·BOM이 붙어도 머리말부터 읽음) */
+/* 저장 파일: 내용은 저장 코드 그대로(메모 앱을 거쳐 앞뒤 글·줄바꿈·BOM이 붙어도 머리말부터 읽음) */
 function saveFileName(d = new Date()) {
   const p = n => String(n).padStart(2, '0');
   return `${GAME.title.replace(/[\\/:*?"<>|]/g, '')}-저장-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.txt`;
@@ -215,7 +213,7 @@ function saveFileCode(text) {
   return SAVE_CODE_HEAD + m[0].replace(/\s+/g, '');
 }
 
-/* v20.7 홈 화면에 추가: 기기 판별. app 이미 홈 화면 앱 · ios-safari 세 단계 안내 · ios-other 사파리로 열기 · prompt 설치 창 · manual 브라우저 메뉴 */
+/* 홈 화면에 추가: 기기 판별. app 이미 홈 화면 앱 · ios-safari 세 단계 안내 · ios-other 사파리로 열기 · prompt 설치 창 · manual 브라우저 메뉴 */
 function homeKind({ua = '', standalone = false, prompt = false, touch = 0} = {}) {
   if (standalone) return 'app';
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
@@ -227,7 +225,7 @@ function homeKind({ua = '', standalone = false, prompt = false, touch = 0} = {})
   return prompt ? 'prompt' : 'manual';
 }
 
-/* v20.7 오프라인 표시: 홈 화면 앱 캐시(sw.js)는 https·localhost에서만 */
+/* 오프라인 표시: 홈 화면 앱 캐시(sw.js)는 https·localhost에서만 */
 function offlineState({proto = '', host = '', sw = false, ready = false} = {}) {
   if (!sw || !(proto === 'https:' || host === 'localhost' || host === '127.0.0.1')) return 'none';
   return ready ? 'ready' : 'wait';
@@ -247,7 +245,7 @@ function saveImport(code) {
   }
 }
 
-/* v20.4 저장 코드 불러오기 되돌리기: -undo 칸의 진행을 본 칸으로(다시 불러오면 그대로 이어 감). 되돌릴 것이 없으면 false */
+/* 저장 코드 불러오기 되돌리기: -undo 칸의 진행을 본 칸으로(다시 불러오면 그대로 이어 감). 되돌릴 것이 없으면 false */
 function saveImportUndo() {
   try {
     const u = localStorage.getItem(SAVE_UNDO);
@@ -260,7 +258,7 @@ function saveImportUndo() {
   }
 }
 
-/* ======================= 멈춤 기록 (v17.3) =======================
+/* ======================= 멈춤 기록 =======================
    휴대폰에서 「멈췄다」는 신고를 확인하려고, 멈춤 징후와 오류를 이 기기에만 적어 둔다(바깥으로 보내지 않음).
    게임 저장과 다른 칸에 최근 20건. 같은 종류·문구는 한 판에 한 번. 설정 → 오류 기록에서 복사·지우기. */
 const GAME_VER = GAME.ver,
@@ -394,8 +392,9 @@ function diagDevice() {
 function diagText() {
   if (!DIAG.log.length) return '';
   return [
-    _t('조선 진혼록 {GAME_VER} 오류 기록 · {p}', {
-      GAME_VER: GAME_VER,
+    _t('{game} {GAME_VER} 오류 기록 · {p}', {
+      game: GAME.title,
+      GAME_VER,
       p: diagNow()
     }),
     _t('기기: {p}', {
@@ -435,7 +434,7 @@ function diagRender(msg) {
   if (mo) mo.hidden = !n;
 }
 
-/* v23.4.1 글 복사(오류 기록·저장 코드가 함께 씀): 클립보드로 → 막혔거나 없으면 글상자를 골라 예전 방식으로 한 번 더 → 그래도 안 되면 골라 둔 채 bad(길게 눌러 복사하라는 안내).
+/* 글 복사(오류 기록·저장 코드가 함께 씀): 클립보드로 → 막혔거나 없으면 글상자를 골라 예전 방식으로 한 번 더 → 그래도 안 되면 골라 둔 채 bad(길게 눌러 복사하라는 안내).
    다른 앱 안에서 연 창이나 http 주소에서는 클립보드가 없거나 막혀 있을 수 있다 */
 function copyText(box, t, good, bad) {
   const pick = () => {
@@ -526,8 +525,8 @@ if (saveRescue)
       : '읽을 수 없는 저장 · 백업 없음 → 새로 시작 (원본은 ' + SAVE_BROKEN + ')'
   );
 
-// v19.8
-/* v20.9 오류 사건 → [종류, 내용]. 다른 곳에서 온 스크립트(사파리 확장 프로그램·브라우저 기능 등)의 오류는
+// 
+/* 오류 사건 → [종류, 내용]. 다른 곳에서 온 스크립트(사파리 확장 프로그램·브라우저 기능 등)의 오류는
    브라우저가 내용을 감추고 「Script error.」만 주며 파일·줄도 비움 → 게임 코드 오류와 구분해 「바깥 스크립트 오류」로 */
 function diagFromEvent(e) {
   if (e && !e.error && !e.filename && /^Script error\.?$/i.test(String(e.message || '').trim()))

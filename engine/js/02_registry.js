@@ -104,13 +104,13 @@ function ruleHit(dmg) {
     }
   return dmg;
 }
-/* 아이콘: 8×8 글자 그림(색은 PAL) 또는 도형으로 칠하는 함수(g: 16×16 PX) */
-function regIcon(id, v) {
+/* 아이콘: 8×8 글자 그림(색은 PAL) 또는 도형으로 칠하는 함수(g: 16×16 PX, 줍는 물건은 10×10) */
+function regIcon(id, v, n = 16) {
   let c;
   if (typeof v === 'function') {
-    const g = new PX(16, 16);
+    const g = new PX(n, n);
     v(g);
-    c = pxCanvas(g.m, 16, 16);
+    c = pxCanvas(g.m, n, n);
   } else c = mk(v);
   ICS[id] = c;
   ICON[id] = big(c, Math.round(32 / c.width));

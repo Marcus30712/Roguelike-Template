@@ -1,7 +1,7 @@
-/* v23.18 타격감 (설계 docs/superpowers/specs/2026-12-29-hit-feel-design.md)
+/* 타격감
    맞는 순간을 네 단계로: 1 보통 타격 · 2 치명타와 엘리트·보스를 때림 · 3 엘리트·중간 보스가 쓰러짐 · 4 막 보스가 쓰러짐
    - 엔진이 부르는 곳: hurt → feHit·feSound / kill → feKill / bossDown → feBoss / frame → feClock / render → feSnap·feHalves·feDraw·feInk / blit → feView·feStamp
-   - 그림과 소리와 「화면에 보이는 시간」만 다룬다. 판의 규칙(update)·난수(rand)·G는 건드리지 않는다. 상태는 FE 하나, 요괴마다의 떨림은 e.fe */
+   - 그림과 소리와 「화면에 보이는 시간」만 다룬다. 판의 규칙(update)·난수(rand)·G는 건드리지 않는다. 상태는 FE 하나, 적마다의 떨림은 e.fe */
 const FE_CALM = typeof matchMedia === 'function' && !!matchMedia('(prefers-reduced-motion: reduce)').matches,
   // 기기의 「동작 줄이기」
   FE_GAP = 0.5,
@@ -150,12 +150,12 @@ function feHit(e, crit, kb, fx, fy, noCrit) {
   if (!feOn() || FE.in === 'tick') return;
   if (FE.g !== G) feReset();
   if (!fx && !fy) (fx = G.P.x), (fy = G.P.y);
-  // 때린 자리를 넘기지 않는 기술은 퇴마사 쪽에서
+  // 때린 자리를 넘기지 않는 기술은 인물 쪽에서
   const hard = feFull() && !feLight(noCrit) && (crit || e.boss || e.elite),
     p = hard ? (crit ? 1 : 0.75) : 0.45,
     a = Math.atan2(e.y - fy, e.x - fx),
     was = e.fe;
-  // 연달아 맞는 요괴가 납작한 채로 굳지 않게, 조금 전에 맞았으면 약하게
+  // 연달아 맞는 적이 납작한 채로 굳지 않게, 조금 전에 맞았으면 약하게
   const again = was && FE.now - was.t < 0.12 ? 0.45 : 1;
   e.fe = {
     t: FE.now,
@@ -333,7 +333,7 @@ function feSlash(f, k) {
   b.globalAlpha = 1;
 }
 
-/* 쓰러진 몸 찍기: 판을 그리기 전의 빈 붓(b)에 혼자 그려 떠 온다. 꼬리가 긴 이무기도 통째로 */
+/* 쓰러진 몸 찍기: 판을 그리기 전의 빈 붓(b)에 혼자 그려 떠 온다. 마디가 긴 보스도 통째로 */
 function feSnap(hk) {
   FE.room = LOW ? 20 : 60;
   // 한 장면에 떨리는 졸개의 수(떼를 통째로 때려도 느려지지 않게)
@@ -382,7 +382,7 @@ function feSnap(hk) {
   }
 }
 
-/* 요괴들 위, 퇴마사 아래 */
+/* 적들 위, 인물 아래 */
 function feHalves() {
   for (const h of FE.half) {
     if (!h.img) continue;
@@ -415,7 +415,7 @@ function feHalves() {
   }
 }
 
-/* 어둠 위, 피해 숫자와 요괴 탄 아래 */
+/* 어둠 위, 피해 숫자와 적 탄 아래 */
 function feDraw() {
   if (!FE.spark.length && !FE.chip.length && !FE.wave.length) return;
   b.save();
@@ -483,7 +483,7 @@ function feDraw() {
   b.restore();
 }
 
-/* 흑백 한 장면: 퇴마사와 쓰러진 보스의 모습만 먹빛으로. 다 그린 판(buf)을 화면에 옮기기 직전에 갈아 그린다 */
+/* 흑백 한 장면: 인물과 쓰러진 보스의 모습만 먹빛으로. 다 그린 판(buf)을 화면에 옮기기 직전에 갈아 그린다 */
 function feInk(cx, cy) {
   if (!(FE.bw > 0) || !FE.at) return;
   const h = FE.half.find(q => q.e.boss && !q.e.mid),

@@ -16,7 +16,7 @@ const ctxP=new FakeCtx();
 function el(){return {getContext:()=>ctxP,width:0,height:0,toDataURL:()=>'data:',style:{setProperty:noop,removeProperty:noop},hidden:false,innerHTML:'',textContent:'',children:[],appendChild:noop,addEventListener:noop,setAttribute:noop,querySelector:()=>el(),querySelectorAll:()=>[],onclick:null,click(){this.onclick&&this.onclick()},setPointerCapture:noop,getBoundingClientRect:()=>({left:0,top:0,right:0,bottom:0,width:0,height:0}),classList:{toggle:noop,add:noop,remove:noop,contains:()=>false},dataset:{},remove:noop,value:0,checked:false};}
 const els={};
 global.document={createElement:()=>el(),querySelector:s=>els[s]||(els[s]=el()),querySelectorAll:()=>[],getElementById:s=>els['#'+s]||(els['#'+s]=el()),addEventListener:noop,hidden:false,body:el(),documentElement:el()};
-global.window=global;global.innerWidth=800;global.innerHeight=600;global.devicePixelRatio=1;
+global.window=global;global.innerWidth=+(process.env.VW||800);global.innerHeight=+(process.env.VH||600);global.devicePixelRatio=1;
 global.__ev={};global.addEventListener=(t,f)=>{(global.__ev[t]||(global.__ev[t]=[])).push(f);};
 global.__keydown=e=>{for(const f of global.__ev.keydown||[])f(Object.assign({preventDefault:noop,repeat:false,key:''},e));for(const f of global.__ev.keyup||[])f(Object.assign({preventDefault:noop},e));};global.requestAnimationFrame=noop;global.performance={now:()=>Date.now()};
 const store={};global.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];},clear:()=>{for(const k in store)delete store[k];}};

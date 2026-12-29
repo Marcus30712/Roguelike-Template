@@ -524,7 +524,7 @@ function ringB(e, n, sp, off = 0, gap) {
   }
 }
 
-/* v19.5 균형 재기: 엘리트에게 받은 피해를 종류별로 센다(G.rs.eTake) · 나온 때·쓰러진 때(G.rs.eliteLog) */
+/* 균형 재기: 엘리트에게 받은 피해를 종류별로 센다(G.rs.eTake) · 나온 때·쓰러진 때(G.rs.eliteLog) */
 let EBUL_OWN = null,
   DMG_FROM = null;
 

@@ -1,4 +1,4 @@
-// v18.3 날씨(보기만): n=입자 수(켬) · c=색 · vx,vy=흐름(px/초) · sw=흔들림 · w,h=입자 크기 · a=불투명도 · fog=[색,덩어리 수,불투명도] · sky=위쪽 빛
+// 날씨(보기만): n=입자 수(켬) · c=색 · vx,vy=흐름(px/초) · sw=흔들림 · w,h=입자 크기 · a=불투명도 · fog=[색,덩어리 수,불투명도] · sky=위쪽 빛
 const VFX_WX = {
   none: {
     n: 0
@@ -278,7 +278,7 @@ function vfxWeather(cx, cy, soft) {
   b.globalAlpha = 1;
 }
 
-// 흔들리는 풀: 흔들림 5단계를 미리 그려 두고 고른다. 퇴마사 둘레(14px)는 밀려 눕는다(그때만 점으로 그림)
+// 흔들리는 풀: 흔들림 5단계를 미리 그려 두고 고른다. 인물 둘레(14px)는 밀려 눕는다(그때만 점으로 그림)
 function vfxTuft(gp, v, ph) {
   const k = vfxSi() * 100 + v * 10 + ph;
   // 숫자 번호표(매 프레임 글자를 만들지 않음, 막마다 따로)
@@ -340,14 +340,13 @@ function vfxGrass(cx, cy, soft) {
     }
 }
 
-// v18.4 바닥 무늬: 128px 바닥 조각을 미리 구워(원래 바닥 칸 + 막별 무늬) 덮는다. 매 프레임 칸을 하나씩 칠하던 것보다 가볍다.
+// 바닥 무늬: 128px 바닥 조각을 미리 구워(원래 바닥 칸 + 막별 무늬) 덮는다. 매 프레임 칸을 하나씩 칠하던 것보다 가볍다.
 // 무늬는 세상 좌표의 함수라 조각 경계에서도 이어진다. 보기만 하는 것이고 길을 막지 않는다. 끔·절약 모드는 예전 그리기 그대로.
 const VFX_CH = 128;
 
 function vfxGroundTiles(g, st, ox, oy, x0, y0, x1, y1) {
   const gr = st.gr,
     T = 16;
-  // 09_render drawGround의 칸 그리기와 같은 규칙(g 위에, ox,oy만큼 옮겨)
   for (let ty = Math.floor(y0 / T); ty <= Math.floor((y1 - 1) / T); ty++)
     for (let tx = Math.floor(x0 / T); tx <= Math.floor((x1 - 1) / T); tx++) {
       const h = hash(tx, ty),
@@ -595,7 +594,7 @@ function vfxGroundChunks(cx, cy) {
   return true;
 }
 
-// 잔해: 요괴·옹기를 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
+// 잔해: 적·옹기를 쓰러뜨리면 조각이 튀었다가 바닥에 몇 초 남는다(밟으면 밀림)
 function vfxDebris(e) {
   const lv = vfxLevel();
   if (lv === 'off' || !e) return;
@@ -637,7 +636,7 @@ function vfxEachLamp(cx, cy, f) {
       if (vfxLampAt(tx, ty)) f(tx * T + 40, ty * T + 50, tx);
 }
 
-// 빛 목록(화면 좌표). 퇴마사가 맨 앞이라 상한에 잘리지 않는다. 요괴 탄·경고 장판은 어둠 속에서 스스로 빛난다
+// 빛 목록(화면 좌표). 인물이 맨 앞이라 상한에 잘리지 않는다. 적 탄·경고 장판은 어둠 속에서 스스로 빛난다
 function vfxLights(cx, cy) {
   const P = G.P,
     out = [],
@@ -764,7 +763,7 @@ function vfxGround(cx, cy) {
   b.globalAlpha = 1;
 }
 
-// 세상 그림 뒤, 피해 숫자·요괴 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
+// 세상 그림 뒤, 피해 숫자·적 탄·체력 막대 전: 어둠(미리 구운 한 장) → 빛 번짐 → 떠다니는 빛 → 새벽빛
 function vfxLight(cx, cy) {
   const lv = vfxLevel();
   if (lv === 'off' || !G) return;
@@ -801,13 +800,13 @@ function vfxLight(cx, cy) {
     b.restore();
     return;
   }
-  // 절약 모드: 미리 구운 어둠 한 장만(요괴 탄·경고·숫자는 어둠 위에 그리므로 그대로 잘 보임)
+  // 절약 모드: 미리 구운 어둠 한 장만(적 탄·경고·숫자는 어둠 위에 그리므로 그대로 잘 보임)
   vfxWeather(cx, cy, lv === 'soft' ? 0.5 : 1);
   b.globalCompositeOperation = 'lighter';
   const soft = lv === 'soft' ? 0.6 : 1;
   for (const l of vfxLights(cx, cy)) {
     if (l.kind === 'hero') continue;
-    // 퇴마사 둘레는 어둠 그림이 이미 밝게 비워 둠. 그림 위에 더하면 도트 색이 번진다(ent_size)
+    // 인물 둘레는 어둠 그림이 이미 밝게 비워 둠. 그림 위에 더하면 도트 색이 번진다(ent_size)
     const rr = l.r * (l.kind === 'warn' ? 0.95 : 0.6);
     b.globalAlpha = l.a * soft * (0.4 + n * 1.2);
     b.drawImage(vfxGlowImg(l.c), l.x - rr, l.y - rr, rr * 2, rr * 2);
