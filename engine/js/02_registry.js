@@ -63,10 +63,11 @@ const defSkill = (id, o) => defWeapon(id, {type: 'c', col: '#4a5a7a', ...o});
 function defRelic(id, o) {
   if (o.icon) regIcon(id, o.icon);
   for (const k in o.stats || {}) (STATS[k] = STATS[k] || {})[id] = o.stats[k];
-  return regPut(PD, 'defRelic', id, {max: 5, ...o});
+  return regPut(PD, 'defRelic', id, {max: 5, desc: '', ...o});
 }
+const LOOK_BASE = {A: '#5a6a8a', skin: '#e6b993', hair: '#2a2028', pants: '#3a3440', shoe: '#1b1620', face: 'plain', body: 'coat', hat: 'none', H: '#3a3440', h: '#c9a24a'}; // 적지 않은 차림의 칸
 function defHero(id, o) {
-  const tag = (L, br, n) => ({...L, b: id, br, n}),
+  const tag = (L, br, n) => ({...LOOK_BASE, ...L, b: id, br, n}),
     h = {...o, base: o.base || (() => {}), look: tag(o.look, -1, 0)};
   h.branches = (o.branches || []).map((B, bi) => ({...B, tiers: (B.tiers || []).map((t, i) => ({apply: () => {}, bonus: '', ...t, look: tag({...o.look, ...t.look}, bi, i + 1)}))}));
   if (o.ult) (ULT[id] = {n: o.ult.name, g: o.ult.mark || '', d: o.ult.desc || '', cd: o.ult.cd || 24, lv: o.ult.lv || 15, f: o.ult.run}), (HM_ULT[id] = o.ult.held);
@@ -117,7 +118,8 @@ function regIcon(id, v, n = 16) {
 }
 
 /* ======================= 검사 ======================= */
-const NEED_TERMS = ['foe', 'hero', 'coin', 'coinU', 'relic', 'run', 'stage', 'heal', 'call'];
+const FOE_AI = ['zig', 'swarm', 'charge', 'shoot', 'leap', 'split', 'explode'];
+const NEED_TERMS = ['foe', 'hero', 'coin', 'coinU', 'relic', 'run', 'stage', 'heal', 'call', 'start', 'pouch'];
 function checkTheme() {
   const L = REG.bad.slice(),
     bad = (where, what) => L.push({where, what}),
@@ -139,6 +141,9 @@ function checkTheme() {
     if (s.elite2) foe(s.elite2, w + ' elite2', ['elite']);
     foe(s.mid, w + ' mid', ['mid', 'boss']);
     foe(s.boss, w + ' boss', ['boss', 'mid']);
+    const V = STAGE_VFX[i];
+    if (V.weather && !VFX_WX[V.weather]) bad(w, `날씨 「${V.weather}」가 없습니다(${Object.keys(VFX_WX).join(' ')})`);
+    if (V.lamp && !VFX_LAMP[V.lamp]) bad(w, `등불 「${V.lamp}」가 없습니다(${Object.keys(VFX_LAMP).join(' ')})`);
     if (s.ob && !OBST[s.ob]) bad(w, `장애물 「${s.ob}」가 없습니다`);
   });
   for (const id in EN) {
@@ -146,12 +151,16 @@ function checkTheme() {
       w = `defFoe ${id}`;
     if (!e.n) bad(w, 'name이 없습니다');
     if (!(MOB_ART[id] || ELITE_ART[id] || BOSS_ART[id])) bad(w, 'art(그림)가 없습니다');
+    if (e.ai && !FOE_AI.includes(e.ai)) bad(w, `ai 「${e.ai}」가 없습니다(${FOE_AI.join(' ')})`);
+    if (e.mat && !WF[e.mat] && !WT[e.mat] && !ZE[e.mat]) bad(w, `재질 「${e.mat}」이 없습니다`);
     if (e.splitInto) foe(e.splitInto, w + ' splitInto');
     if (e.c === 'n' && !e.helper && !(e.hp > 0)) bad(w, 'hp가 없습니다');
     if (BOSS[id]) {
       const D = BOSS[id],
         F = [D.p2, D.p3, D.m2].filter(Boolean);
       if (!D.skills.length) bad(w, 'skills(보스 기술)가 비었습니다');
+      F.forEach(q => q.add.length || (q.drop && q.drop.length < D.skills.length) || bad(w, `변신 「${q.n}」에 add(새 기술)가 없습니다`));
+      if (e.segments && !BIT_ART[id + '_seg']) bad(w, `마디의 그림 defBit('${id}_seg', …)가 없습니다`);
       for (const k of [...D.skills, D.ult, ...(D.ults || []).map(u => u.sk), ...F.flatMap(f => [...f.add, f.ult && f.ult.sk])]) if (k && !BSK[k]) bad(w, `보스 기술 「${k}」가 없습니다`);
       if (D.minion) foe(D.minion, w + ' minion');
       if ([...D.skills, ...F.flatMap(f => f.add)].includes('summon') && !D.minion) bad(w, 'summon을 쓰려면 minion이 있어야 합니다');
@@ -168,13 +177,23 @@ function checkTheme() {
     if (d.evo && !PD[d.evo]) bad(w, `진화 짝 「${d.evo}」가 없습니다`);
     if (d.evo && !(d.evoName && d.evoDesc)) bad(w, 'evoName · evoDesc가 있어야 합니다');
     if (d.job && !CHARS[d.job]) bad(w, `인물 「${d.job}」가 없습니다`);
-    if (HM_TAB[id] && HM_TAB[id][1] && !HM_ART[HM_TAB[id][1]]) bad(w, `손에 드는 물건 「${HM_TAB[id][1]}」가 없습니다`);
+    if (HM_TAB[id]) {
+      const [m, it] = HM_TAB[id];
+      if (!HM_POSE[m]) bad(w, `동작 「${m}」가 없습니다(${Object.keys(HM_POSE).join(' ')})`);
+      if (m !== 'push' && !HM_ART[it]) bad(w, `손에 드는 물건 「${it || ''}」가 없습니다(defHeld)`);
+    }
+    if (d.lock) bad(w, 'lock: 0.1에는 잠긴 무기를 여는 방법이 없습니다. 지우세요');
   }
   for (const id in PD) if (!PD[id].name || !ICON[id]) bad(`defRelic ${id}`, 'name · icon이 있어야 합니다');
   for (const id in CHARS) {
     const c = CHARS[id],
       w = `defHero ${id}`;
     if (!c.name || !WD[c.start]) bad(w, `name과 시작 무기(start)가 있어야 합니다. start: ${c.start}`);
+    if (GAME.start && !GAME.start.includes(id)) bad(w, 'defGame의 start에 없습니다. 0.1에는 나중에 여는 방법이 없으니 넣으세요');
+    if (c.branches.length > 2) bad(w, '갈래는 둘까지입니다');
+    if (ULT[id] && (!ULT[id].n || typeof ULT[id].f !== 'function')) bad(w, 'ult에는 name과 run(P, 피해)이 있어야 합니다');
+    if (HM_ULT[id] && !HM_ART[HM_ULT[id]]) bad(w, `필살기에 드는 물건 「${HM_ULT[id]}」가 없습니다(defHeld)`);
+    for (const L of [c.look, ...c.branches.flatMap(B => B.tiers.map(t => t.look))]) for (const k of ['hat', 'item', 'back', 'face', 'body']) if (L[k] && !heroPart(k, L[k])) bad(w, `그림 조각 ${k} 「${L[k]}」가 없습니다(${[...Object.keys(PART_BASE[k]), ...Object.keys(HERO_PART[k])].join(' ')})`);
     c.branches.forEach(B => B.tiers.forEach((t, i) => t.skill && !WD[t.skill] && bad(w, `${B.name} ${i + 1}단계의 기술 「${t.skill}」가 없습니다`)));
   }
   return L;

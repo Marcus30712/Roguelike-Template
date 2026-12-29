@@ -1,4 +1,5 @@
 function renderTitle() {
+  $('#verTag').textContent = GAME_VER;
   {
     const rb = $('#rescueBak'),
       rn = $('#rescueNone');
@@ -36,7 +37,7 @@ function diffChips(box, desc, after) {
     };
     box.appendChild(bt);
   }
-  desc.textContent = DIFFS[diffSel].d;
+  desc.textContent = fillT(DIFFS[diffSel].d, null, LANG === 'ko');
 }
 
 /* ======================= 시작 화면 ======================= 얼굴 줄(#chars) + 보고 있는 인물의 카드(#charCard). 뒤의 풍경은 테마가 defTitle로 그린다 */
@@ -101,8 +102,8 @@ function charCard(on) {
           .filter(b => b.tiers.length)
           .map(b => `<span class="way">${b.name} · ${b.tiers.length > 2 ? b.tiers[0].name + ' → … → ' + b.tiers[b.tiers.length - 1].name : b.tiers.map(t => t.name).join(' → ')}</span>`);
       return (
-        `<div class="cc${id === on ? ' on' : ''}"><h3>${C.name}<i>${open ? C.trait : _t('잠김')}</i></h3>` +
-        `<p>${open ? C.desc : C.lock || ''}</p>${open ? `<div class="path">${ways.join('')}</div>` : ''}</div>`
+        `<div class="cc${id === on ? ' on' : ''}"><h3>${C.name}<i>${open ? C.trait || '' : _t('잠김')}</i></h3>` +
+        `<p>${open ? C.desc || '' : C.lock || ''}</p>${open ? `<div class="path">${ways.join('')}</div>` : ''}</div>`
       );
     })
     .join('');
@@ -113,7 +114,7 @@ function drawCard() {
     box = $('#charCard');
   if (!v) return false;
   const open = unlocked('char:' + v),
-    html = `<span class="seal">${CHARS[v].seal}</span><img src="${big(charSpr(CHARS[v].look).n, 6)}" alt=""><div class="ccs">${charCard(v)}</div>`;
+    html = `${CHARS[v].seal ? `<span class="seal">${CHARS[v].seal}</span>` : ''}<img src="${big(charSpr(CHARS[v].look).n, 6)}" alt=""><div class="ccs">${charCard(v)}</div>`;
   box.className = 'charcard' + (open ? '' : ' locked');
   if (box.drawn !== html) box.innerHTML = box.drawn = html;
   return open;

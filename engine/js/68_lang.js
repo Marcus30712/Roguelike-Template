@@ -1,4 +1,3 @@
-const L10N_NODE = new WeakMap();
 
 //i18n-skip
 function l10nFont() {
@@ -36,6 +35,8 @@ function langRunRefresh() {
     }
   } catch (e) {}
   try {
+    refreshSlots();
+    $('#muteBtn').textContent = muted ? _t('소리 끔') : _t('소리');
     hud();
   } catch (e) {}
   try {
@@ -68,19 +69,23 @@ function detectLang() {
     n = String((typeof navigator !== 'undefined' && navigator.language) || '').slice(0, 2).toLowerCase();
   return L.includes(s) ? s : L.includes(n) ? n : L[0];
 }
-const L10N_TABLES = () => ({GAME, WD, PD, CHARS, EN, BOSS, BSK, ULT, STAGES, VARIANTS, DIFFS, TIER_NAME, TIER_BONUS});
-function l10nWalk(o, D, d, seen) {
+const L10N_TABLES = () => ({GAME: [GAME], WD, PD, CHARS, EN, BOSS, BSK, ULT, STAGES, VARIANTS, DIFFS, TIER_NAME, TIER_BONUS});
+/* 화면에 보이는 칸만 옮긴다. 이름표(「walker」)와 같은 글이 사전에 있어도 표가 어긋나지 않게 */
+const SHOWN = new Set('n name d desc title subtitle lede winText callMark trait lock bonus sub label say hint evoName evoDesc lvName tab cards'.split(' '));
+function l10nWalk(o, D, d, seen, show) {
   if (!o || typeof o !== 'object' || d > 8 || seen.has(o)) return;
   seen.add(o);
   if (!Array.isArray(o) && Object.getPrototypeOf(o) !== Object.prototype) return; // 그림판·이미지 같은 것은 건너뜀
   let orig = L10N_ORIG.get(o);
   for (const k of Object.keys(o)) {
     if (k === 'terms' || k === 'langs') continue;
-    const v = o[k];
+    const v = o[k],
+      on = Array.isArray(o) ? show : SHOWN.has(k);
     if (typeof v !== 'string') {
-      l10nWalk(v, D, d + 1, seen);
+      l10nWalk(v, D, d + 1, seen, on);
       continue;
     }
+    if (!on) continue;
     const src = orig && k in orig ? orig[k] : v,
       out = D[src] || src;
     if (out !== src && !(orig && k in orig)) {
@@ -90,39 +95,31 @@ function l10nWalk(o, D, d, seen) {
     if (v !== out) o[k] = out;
   }
 }
-/* 화면 틀의 글: 한국어 원문을 열쇠로 옮기고 {낱말}을 채운다 */
+/* 화면 틀(shell.html)에 처음부터 있던 글: 한국어 원문을 열쇠로 옮기고 {낱말}을 채운다. 뒤에 코드가 넣은 글은 건드리지 않는다 */
+let SHELL_TXT = null;
+function shellTexts() {
+  const out = [],
+    ko = /[가-힣{]/,
+    tw = document.createTreeWalker(document.body, 4);
+  let n;
+  while ((n = tw.nextNode())) if (ko.test(n.nodeValue) && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) && !n.parentNode.closest('[data-raw]')) out.push({n, src: n.nodeValue});
+  for (const n of document.querySelectorAll('[title],[aria-label],[placeholder]'))
+    for (const a of ['title', 'aria-label', 'placeholder']) if (ko.test(n.getAttribute(a) || '')) out.push({n, a, src: n.getAttribute(a)});
+  return out;
+}
 function l10nDom() {
   if (!document.createTreeWalker) return;
-  const tw = document.createTreeWalker(document.body, 4),
-    skip = /^(SCRIPT|STYLE|TEXTAREA)$/,
-    ko = /[가-힣{]/;
-  let n;
-  while ((n = tw.nextNode())) {
-    if (n.parentNode && (skip.test(n.parentNode.nodeName) || n.parentNode.closest('[data-raw]'))) continue;
-    const m = L10N_NODE.get(n),
-      src = m && n.nodeValue === m[1] ? m[0] : n.nodeValue;
-    if (!ko.test(src)) continue;
-    const key = src.trim(),
-      out = src.replace(key, () => _t(key));
-    if (n.nodeValue !== out) n.nodeValue = out;
-    L10N_NODE.set(n, [src, out]);
+  for (const {n, a, src} of SHELL_TXT || (SHELL_TXT = shellTexts())) {
+    const key = src.trim();
+    if (a) n.setAttribute(a, _t(key));
+    else n.nodeValue = src.replace(key, () => _t(key));
   }
-  for (const el of document.querySelectorAll('[title],[aria-label],[placeholder]'))
-    for (const a of ['title', 'aria-label', 'placeholder']) {
-      const v = el.getAttribute(a),
-        ok = 'data-l10n-' + a;
-      if (!v) continue;
-      const src = el.getAttribute(ok) || v;
-      if (!ko.test(src)) continue;
-      el.setAttribute(ok, src);
-      el.setAttribute(a, _t(src));
-    }
 }
 function applyLang() {
   const T = L10N_TABLES(),
     D = I18N[LANG] || {},
     seen = new Set();
-  for (const k in T) l10nWalk(T[k], D, 0, seen);
+  for (const k in T) l10nWalk(T[k], D, 0, seen, true);
   document.documentElement.lang = LANG_TAG[LANG];
   document.title = GAME.title;
   $('#gameTitle').innerHTML = GAME.titleHTML || GAME.title;

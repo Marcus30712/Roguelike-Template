@@ -1,7 +1,7 @@
 /* 보스 기술 하나를 새로 만드는 보기. start에서 준비하고, tick이 true를 돌려주면 끝난다. 예고(warn)는 0.8초 이상, 피할 자리를 남긴다 */
 defBossSkill('lampRow', {
   label: '꺼지는 가로등',
-  hint: () => '먼저 터진 줄로 옮겨 서세요',
+  hint: '먼저 터진 줄로 옮겨 서세요',
   mv: 0.2,
   start(e) {
     e.k = 4;

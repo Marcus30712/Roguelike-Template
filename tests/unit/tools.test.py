@@ -23,5 +23,31 @@ with tempfile.TemporaryDirectory() as t:
     w.write_text(w.read_text().replace("evo: 'coal'", "evo: 'coall'"))
     r = run('check.py', 'demo')
     ok(r.returncode == 1 and 'coall' in r.stdout, '틀린 짝: ' + r.stdout[-200:])
+    # 영어로 쓴 테마(칸을 많이 비움): 빠진 번역을 모두 말하고, 번역을 넣으면 통과하고, 세 언어로 끝까지 돌아간다
+    import json, os
+    shutil.copytree(R / 'tests/fixtures/knights', t / 'themes/knights')
+    p.write_text(p.read_text().replace('// 요괴\n', ''))
+    r = run('check.py', 'knights')
+    ok(r.returncode == 1 and '번역 zh' in r.stdout and '번역 ko' in r.stdout, '영어 테마의 빠진 번역: ' + r.stdout[-200:])
+    subprocess.run([sys.executable, t / 'tools/build.py', 'knights'], check=True, capture_output=True)
+    k = json.loads(subprocess.run(['node', 'tests/harness.js', 'dist/knights/index.html', 'tools/i18n_keys.js'], cwd=t, capture_output=True, text=True, env={**os.environ, 'KEYS': '1', 'THEME': str(t / 'themes/knights')}).stdout)
+    ok('Squire' in k['theme'] and 'walker' not in k['theme'], f"번역할 글 {k['theme'][:9]}")
+    (t / 'themes/knights/i18n').mkdir()
+    for l, a in (('zh', '译'), ('ko', '옮김')):
+        (t / f'themes/knights/i18n/{l}.json').write_text(json.dumps({**{x: a + x for x in k['theme']}, 'walker': '行者'}, ensure_ascii=False))
+    r = run('check.py', 'knights')
+    ok(r.returncode == 0, '번역을 넣은 뒤: ' + r.stdout[-400:])
+    subprocess.run([sys.executable, t / 'tools/build.py', 'knights'], check=True, capture_output=True)
+    (t / 'run.js').write_text("""// @include tests/lib/bot.js
+      { const E = []; diagNote = (k, m) => E.push(k + ' ' + m); let L = [];
+        for (const [i, l] of ['en', 'zh', 'ko'].entries()) { setLang(l, false); renderTitle(); L.push(CHARS.squire.name); const r = botRun(Object.keys(CHARS)[i], {seed: i + 1, diff: ['easy', 'normal', 'hard'][i], draw: 40}); L.push(r.stage); openStatus(); closeStatus(); }
+        console.log('@@' + JSON.stringify({E, L})); }""")
+    r = subprocess.run(['node', 'tests/harness.js', 'dist/knights/index.html', 'run.js'], cwd=t, capture_output=True, text=True)
+    d = json.loads(r.stdout.split('@@')[1]) if '@@' in r.stdout else {'E': [r.stderr[-500:]], 'L': []}
+    ok(not d['E'] and d['L'][::2] == ['Squire', '译Squire', '옮김Squire'], f'영어 테마 판: {d}')
+    g = t / 'themes/knights/game.js'
+    g.write_text(g.read_text().replace("['en', 'zh', 'ko']", '["en", "zh", "ko"]').replace("title: 'Iron Vow'", "title: 'Dragon\\'s <Vow>'"))
+    r = run('build.py', 'knights')
+    ok(r.returncode == 0 and "<title>Dragon&#x27;s &lt;Vow&gt;</title>" in (t / 'dist/knights/index.html').read_text(), '따옴표 든 제목 ' + r.stderr[-200:])
 print('FAIL tools | ' + ' | '.join(bad) if bad else 'PASS tools')
 sys.exit(bool(bad))

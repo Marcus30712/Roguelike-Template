@@ -372,6 +372,9 @@ function spawnBoss(id, isMid) {
   snd(80, 0.6, 'sawtooth', 0.06);
 }
 
+/* 필살기를 피하는 법: 글이거나, 글을 돌려주는 함수 */
+const bossHint = S => (typeof S.hint === 'function' ? S.hint() : S.hint);
+
 const bnm = e => EN[e.bossKind].n;
 
 function bossAI(e, dt) {
@@ -404,7 +407,7 @@ function bossAI(e, dt) {
     e.act = sk;
     e.ulting = true;
     BSK[sk].start(e);
-    toastUlt(bnm(e), name, BSK[sk].hint && BSK[sk].hint());
+    toastUlt(bnm(e), name, bossHint(BSK[sk]));
     if (!G.flash) flash('120,0,0', 0.4);
     snd(60, 0.8, 'sawtooth', 0.07);
     return;
@@ -426,7 +429,8 @@ function bossAI(e, dt) {
     } else if (G.mods.bossOrder) {
       e.act = e.skills[e.si++ % e.skills.length];
     } else {
-      const opts = e.skills.filter(s => s !== e.last);
+      const other = e.skills.filter(s => s !== e.last),
+        opts = other.length ? other : e.skills; // 기술이 하나뿐인 보스
       e.act = opts[(rand() * opts.length) | 0];
     }
     BSK[e.act].start(e);

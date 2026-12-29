@@ -23,6 +23,7 @@ def main():
     old = re.search(r"title: '([^']*)'", t)[1]
     for k, v in (('id', name), ('title', title), ('saveKey', 'rt-' + name), ('ver', 'v0.1.0')):
         t = re.sub(rf"^(  {k}: )'[^']*'", lambda m: f"{m[1]}'{v}'", t, count=1, flags=re.M)
+    t = re.sub(r"^(  subtitle: )'[^']*'", r"\1''", t, count=1, flags=re.M)
     g.write_text(t, encoding='utf8')
     for f in (to / 'i18n').glob('*.json'):  # 제목의 번역 자리도 새 제목으로(아직 옮기지 않은 채)
         s = f.read_text(encoding='utf8')

@@ -61,8 +61,7 @@ class HeroPX extends PX {
     return this;
   }
 }
-const LOOK_BASE = {A: '#5a6a8a', skin: '#e6b993', hair: '#2a2028', pants: '#3a3440', shoe: '#1b1620', face: 'plain', body: 'coat', hat: 'none'},
-  EYE = '#1a1418';
+const EYE = '#1a1418';
 /* 뼈대에 든 조각. 같은 이름을 테마가 등록하면 테마 것을 쓴다 */
 const PART_BASE = {
   hat: {
@@ -131,7 +130,7 @@ function heroUpper(g, L, sw, arm) {
 }
 /* 한 장: up 든 발 · sw 자락 · arm 뒷손 · bob 윗몸이 내려온 칸 · lean 윗몸이 앞뒤로 옮긴 칸. 양옆 한 칸은 기울 때의 자리 */
 function heroPic(look, small, up, sw, arm, bob, lean) {
-  const L = {...LOOK_BASE, H: '#3a3440', h: '#c9a24a', ...look},
+  const L = {...LOOK_BASE, ...look},
     mkp = () => (small ? new HeroPX() : new PX(26, 28)),
     lo = mkp(),
     hi = mkp(),

@@ -41,19 +41,22 @@ def check(name):
         if not d['bad']:
             k = json.loads(node(html, R / 'tools/i18n_keys.js', KEYS='1', THEME=str(R / 'themes' / name)))
             for l in d['langs']:
-                if l == 'ko':
-                    continue
-                D = json.loads((R / f'engine/i18n/{l}.json').read_text(encoding='utf8'))
+                D = {} if l == 'ko' else json.loads((R / f'engine/i18n/{l}.json').read_text(encoding='utf8'))
                 f = R / f'themes/{name}/i18n/{l}.json'
                 D.update(json.loads(f.read_text(encoding='utf8')) if f.exists() else {})
-                need = k['engine'] + (k['theme'] if l != d['langs'][0] else [])
-                miss = [x for x in need if x not in D and x != '원문']
+                need = ([] if l == 'ko' else k['engine']) + (k['theme'] if l != d['langs'][0] else [])
+                miss = [x for x in need if x not in D]
                 bad += [f'번역 {l}: 「{x[:60]}」' for x in miss]
     lim = LIMIT if name == '_starter' else 3000
     if kb > lim:
         bad.append(f'용량 {kb}KB (한도 {lim}KB)')
-    if name != '_starter' and '밤의 등불지기' in ''.join(p.read_text(encoding='utf8') for p in (R / 'themes' / name).rglob('*.js')):
-        bad.append('출발본의 제목이 남아 있습니다')
+    mine = ''.join(p.read_text(encoding='utf8') for p in [*(R / 'themes' / name).rglob('*.js'), *(R / 'themes' / name).rglob('*.json')])
+    for g in (R / 'themes').glob('*/game.js'):  # 다른 테마의 제목이 남았는가
+        if g.parent.name != name:
+            for k in ('title', 'subtitle'):
+                m = re.search(rf"^  {k}: '([^']+)'", g.read_text(encoding='utf8'), re.M)
+                if m and m[1] in mine:
+                    bad.append(f'다른 테마({g.parent.name})의 {k} 「{m[1]}」가 남아 있습니다')
     if not bad:
         print(f"PASS check {name} · {d['title']} · {kb}KB · 언어 {' '.join(d['langs'])}")
     return bad
@@ -63,7 +66,7 @@ if __name__ == '__main__':
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     L = check(sys.argv[1])
-    for x in L[:60]:
+    for x in L[:300]:
         print('✗', x)
     if L:
         print(f'FAIL check {sys.argv[1]}: {len(L)}곳')

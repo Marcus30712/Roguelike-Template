@@ -339,6 +339,7 @@ function warn(o) {
 const OT = 40;
 
 function obstAt(tx, ty) {
+  if (G && !curStg().ob) return null;
   if (Math.abs(tx) <= 1 && Math.abs(ty) <= 1) return null;
   const h = hash(tx * 3 + 7, ty * 5 - 11);
   if (h < 0.86) return null;
@@ -666,7 +667,7 @@ function update(dt) {
     }
     G.eliteT -= dt * G.mods.elite;
     if (G.eliteT <= 0 && !G.boss && (G.mods.eliteWithMid || !G.mid)) {
-      G.eliteT = 45;
+      G.eliteT = eliteGap(45);
       spawnElite();
     }
     if (!G.swarmDone && G.st > GAME.stageT * 0.75) {
@@ -720,7 +721,7 @@ function update(dt) {
       z.tt = z.tick;
       HSRC = z.src || null;
       for (const e of near(z.x, z.y, z.r, TMP).slice()) {
-        feTick(() => hurt(e, z.dmg, 0, 0, 0, true));
+        if (z.dmg > 0) feTick(() => hurt(e, z.dmg, 0, 0, 0, true));
         if (z.slow) e.slow = 0.45;
         if (z.hold && !e.boss) e.frz = Math.max(e.frz, 0.35);
         if (z.vtx && !e.boss) {

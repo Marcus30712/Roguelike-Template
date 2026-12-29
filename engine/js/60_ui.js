@@ -159,6 +159,7 @@ function wIconHTML(w) {
 }
 
 function iconHTML(id) {
+  if (!id) return '';
   const d = WD[id];
   if (d && d.type === 'c') return `<span class="seal" style="background:${d.col}">${d.g}</span>`;
   return `<img src="${ICON[id]}" alt="">`;
@@ -641,10 +642,13 @@ function grantTier(bi, bonus) {
   particle(P.x, P.y - 6, '#e0b048', 24, 70, 0.7);
 }
 
+/* 기술이 없는 단계: 카드에서 기술 줄을 뺀다 */
+const noSkill = h => h.replace(/<div class="sk">[\s\S]*?<\/div>/, '');
 function openAdv() {
   const P = G.P,
     C = CHARS[G.cid],
     box = $('#advCards');
+  if (P.tier >= tierMax(G.cid, P.branch)) return openLevel(); // 고른 갈래가 더 짧다
   box.innerHTML = '';
   advPick = [];
   $('#advEye').textContent = _t('CLASS ADVANCE · {p}차 · LV {p2}', {
@@ -657,9 +661,9 @@ function openAdv() {
       '한 길을 고르면 되돌릴 수 없다. 단계가 오를 때마다 새 기술과 새 차림을 얻는다.'
     );
     C.branches.forEach((br, i) => {
-      const t = br.tiers[0],
-        sk = WD[t.skill] || {name: '', desc: ['']};
-      if (!t) return;
+      const t = br.tiers[0];
+      if (!t) return; // 빈 갈래
+      const sk = WD[t.skill] || {name: '', desc: ['']};
       const bt = document.createElement('button');
       bt.className = 'adv';
       bt.id = 'adv' + i;
@@ -681,6 +685,7 @@ function openAdv() {
             .join(' → ')
         }
       );
+      if (!t.skill) bt.innerHTML = noSkill(bt.innerHTML);
       bt.onclick = () => grantTier(i);
       box.appendChild(bt);
       advPick.push(() => grantTier(i));
@@ -713,6 +718,7 @@ function openAdv() {
         p5: br.tiers.map((x, i) => (i === P.tier ? `<span>${x.name}</span>` : x.name)).join(' → ')
       }
     );
+    if (!t.skill) card.innerHTML = noSkill(card.innerHTML);
     box.appendChild(card);
     const picks = document.createElement('div');
     picks.className = 'cards advpicks';
@@ -1019,6 +1025,9 @@ addEventListener('keydown', e => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
 });
 
+addEventListener('keydown', e => {
+  if (e.code === 'KeyM' && !e.repeat && G && !/^(TEXTAREA|INPUT)$/.test((e.target || {}).tagName)) $('#muteBtn').click();
+});
 addEventListener('keyup', e => {
   keys[e.code] = false;
 });

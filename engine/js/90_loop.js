@@ -8,7 +8,7 @@ function hud() {
     const cb = $('#callBtn');
     cb.style.setProperty('--p', Math.floor(G.call));
     cb.classList.toggle('ready', G.call >= 100);
-    cb.title = _t('{call} (Space)');
+    cb.title = _t('{call}') + ' (Space)';
   }
   $('#stats').innerHTML =
     _t('처치 {kills}<br><span class="c">{coin} {coins}</span>', {kills: G.kills, coins: G.coins}) +

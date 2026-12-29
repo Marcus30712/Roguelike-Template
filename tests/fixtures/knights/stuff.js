@@ -1,0 +1,17 @@
+defHero('squire', {name: 'Squire', start: 'club', look: {A: '#445577'}});
+defHero('plain', {name: 'Plain', start: 'club', trait: 'none', desc: 'x', seal: 'P', look: {hat: 'helm', A: '#445577'}, branches: [{name: 'Zero', tiers: []}, {name: 'One', tiers: [{name: 'Guard'}]}]});
+defHero('locked', {name: 'Locked', start: 'club', trait: 't', desc: 'secret', seal: 'L', look: {A: '#445577'}, ult: {name: 'Boom', run: (P, d) => aoe(P.x, P.y, 100, d, 10)}});
+const D5 = ['Hits near.', 'b', 'c', 'd', 'e'];
+const ico = g => g.r(3, 3, 9, 9, '#aabbcc');
+defWeapon('club', {name: 'Club', icon: ico, desc: D5, evo: 'bone', evoName: 'Mace', evoDesc: 'big', upd(w, dt, P) { if ((w.t -= dt) > 0) return; w.t = 0.5 * P.cd; const e = nearest(P.x, P.y, 80); if (e) slash(P.x, P.y, angTo(P, e), 45, 40 * P.might, 1, 0); }});
+defWeapon('shotty', {name: 'Shotty', icon: ico, desc: D5, upd(w, dt, P) { if ((w.t -= dt) > 0) return; w.t = 0.4; const e = randomEnemy(); if (e) { const a = angTo(P, e); shoot(P.x, P.y, a, 150, 'blade', 9, 3, 2, 4, {back: 160}); shoot(P.x, P.y, a, 120, 'wind', 9, 3, 2, 4, {wall: 1}); shoot(P.x, P.y, a, 120, 'nope', 9, 3, 2, 4, {wave: 40}); shoot(P.x, P.y, a, 120, 'dot', 9, 3, 2, 4, {bounces: 3}); shoot(P.x, P.y, a, 120, 'line', 9, 3, 2, 4, {dot: 4, dotT: 2, spinV: 5}); bolt(e.x, e.y, 10, 4); beam(P.x, P.y, a, 60, 8, 4, '#fff'); } }});
+defRelic('bone', {name: 'Bone', icon: ico, stats: {might: .1}});
+const mob = (id, ai, o) => defFoe(id, {name: id.toUpperCase(), rank: 'mob', ai, hp: 9, spd: 30, dmg: 4, r: 4, xp: 3, ...o, art: mobArt(12, 12, c => { c.e(1, 1, 11, 11, '#558844'); return '#000'; })});
+mob('boomer', 'explode'); mob('hopper', 'leap'); mob('splitter', 'split', {splitInto: 'hopper'}); mob('archer', 'shoot', {fly: 1, heavy: 1, sc: 1.4}); mob('walker');
+defFoe('ogre', {name: 'Ogre', rank: 'elite', ai: 'charge', art: mobArt(24, 24, c => { c.e(1, 1, 23, 23, '#885544'); return '#000'; })});
+defBit('wyrm_seg', [8, 7, 6, 5].map(r => bitArt(r * 2, r * 2, 1, '#000000', c => c.e(0, 0, r * 2, r * 2, '#339966'))));
+const big1 = col => bigArt(40, 40, 1, 0, 0, c => { c.e(2, 2, 38, 38, col); return '#000'; }, 4, 4, 4);
+defBossSkill('arcs', {label: 'Arcs', start(e) { e.k = 1; e.kt = 0; for (let i = 0; i < 3; i++) warn({kind: 'arc', x: e.x, y: e.y, a: angTo(e, G.P) + i, h: 0.5, r: 60, t: 1, dmg: bdmg()}); bArc(e.x, e.y, 20, 50, 0, 4, 1.2); bLeap(e, G.P.x, G.P.y, 30, 1); bFire(e.x, e.y, 15, 3); }, tick(e, dt) { return (e.k -= dt) < -0.6; }});
+defFoe('wyrm', {name: 'Wyrm', rank: 'boss', skills: ['arcs', 'fan'], ults: ['spiral', 'hail'], segments: 10, spdAdd: 5, scale: 2, r: 12, art: big1('#33aa66')});
+defFoe('chief', {name: 'Chief', rank: 'mid', skills: ['orbs', 'blink'], ult: 'ring2', forms: [{name: 'Rage Chief', col: '#ff0000', add: ['dash3'], say: 'Hah'}], art: [big1('#aa3333'), big1('#ff3333')]});
+defStage({sub: 'Stage one', name: 'Fields', early: ['walker', 'boomer', 'hopper'], late: ['splitter', 'archer'], elite: 'ogre', mid: 'chief', boss: 'wyrm', bossHp: 500});

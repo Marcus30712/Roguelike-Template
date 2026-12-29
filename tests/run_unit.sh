@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 단위 시험 모두: bash tests/run_unit.sh [테마=_starter]
-cd "$(dirname "$0")/.."; T=${1:-_starter}; G=$(mktemp -d)
+# 단위 시험 모두: bash tests/run_unit.sh (출발본으로 한다. 다른 테마는 tools/check.py와 tools/play.py로 본다)
+cd "$(dirname "$0")/.."; T=_starter; G=$(mktemp -d)
 python3 tools/build.py "$T" --out "$G" >/dev/null || exit 1
 P=0; F=0
 for t in tests/unit/*.test.js; do

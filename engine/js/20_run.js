@@ -117,6 +117,8 @@ const keys = {};
 
 let joy = null;
 
+/* 막의 길이에 맞춘 엘리트의 사이(120초 막 기준) */
+const eliteGap = s => (s * GAME.stageT) / 120;
 function newGame(cid, {diff = 'normal', seed} = {}) {
   if (!Number.isInteger(seed)) seed = URL_SEED !== null ? URL_SEED : (NATIVE_RANDOM() * 4294967296) >>> 0;
   RNG = mulberry32(seed);
@@ -197,7 +199,7 @@ function newGame(cid, {diff = 'normal', seed} = {}) {
     warns: [],
     scars: [],
     spawnT: 0,
-    eliteT: 40,
+    eliteT: eliteGap(40),
     swarmDone: false,
     boss: null,
     mid: null,
@@ -326,8 +328,8 @@ function recompute() {
   P.pspd = Math.max(0.5, statSum('pspd', B.pspd));
   for (const id of ['iframeB', 'frzCh', 'burnCh', 'coinPlus', 'dmgRed']) P[id] = statSum(id, 0);
   P.drop = statSum('drop', 1);
-  P.amount = B.amount;
-  P.luck = B.luck;
+  P.amount = statSum('amount', B.amount);
+  P.luck = statSum('luck', B.luck);
   P.foodM = 1;
   if (old) P.hp = Math.min(P.maxHp, P.hp + Math.max(0, P.maxHp - old));
 }
@@ -498,7 +500,7 @@ function stageNext() {
 }
 function nextStage() {
   G.stage++;
-  Object.assign(G, {st: 0, hm: null, boss: null, mid: null, bossDone: false, midDone: false, swarmDone: false, gateMsg: false, eliteT: 40, pull: null, morph: null, wind: null, dark: 0});
+  Object.assign(G, {st: 0, hm: null, boss: null, mid: null, bossDone: false, midDone: false, swarmDone: false, gateMsg: false, eliteT: eliteGap(40), pull: null, morph: null, wind: null, dark: 0});
   for (const k of ['enemies', 'ebul', 'bits', 'warns', 'scars', 'ezones', 'later']) G[k].length = 0;
   VFXS.debris.length = 0;
   G.zones = G.zones.filter(z => z.follow);

@@ -4,7 +4,7 @@
   setLang('ko', false);
   process.env.THEME = process.env.THEME || 'themes/_starter';
   eval(fs.readFileSync('tools/i18n_keys.js', 'utf8'));
-  for (const l of GAME.langs.filter(l => l !== 'ko')) { const m = [...__keys.engine, ...(GAME.langs[0] === l ? [] : __keys.theme)].filter(k => k !== '원문' && I18N[l][k] == null); ok(!m.length, `${l} 없음 ${m.length}: ${m.slice(0, 5).join(' / ')}`); }
+  for (const l of GAME.langs.filter(l => l !== 'ko')) { const m = [...__keys.engine, ...(GAME.langs[0] === l ? [] : __keys.theme)].filter(k => I18N[l][k] == null); ok(!m.length, `${l} 없음 ${m.length}: ${m.slice(0, 5).join(' / ')}`); }
   for (const l of GAME.langs) {
     setLang(l, false); newGame(CID, {seed: 4}); ruleRun('tick', 1); const H = [];
     openLevel(); H.push($('#luEye').textContent, $('#luTitle').textContent, ...curOpts.map(o => o.name + o.desc + o.badge)); G.P.lvl = 30; for (const k of ['w', 'p', 's']) { stTab = k; renderStatus(); H.push($('#stHead').innerHTML, $('#stBody').innerHTML); }

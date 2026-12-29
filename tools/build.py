@@ -5,9 +5,10 @@
   python3 tools/build.py <테마> --out 폴더  다른 곳에 만든다
 차례: engine/js/0* → 번역(engine/i18n · 테마 i18n) → themes/이름/*.js → engine/js/1*~8* → 99_boot.js
 """
-import json, pathlib, re, shutil, subprocess, sys, tempfile
+import html as esc, json, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+LANGS = r'^\s*langs: \[\s*[\'"](\w+)'
 MARK = '<!--JS-->\n'
 
 
@@ -23,15 +24,15 @@ def read(p):
 
 
 def field(game, k, need=True):
-    m = re.search(r"^\s*" + k + r": '([^'\n]*)'", game, re.M)
+    m = re.search(r"^\s*" + k + r''': ('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")''', game, re.M)
     if not m and need:
         fail(f"game.js의 defGame에 {k}: '…' 줄이 있어야 합니다")
-    return m[1] if m else ''
+    return re.sub(r'\\(.)', r'\1', m[1][1:-1]) if m else ''
 
 
 def dicts(theme):
     out = ''
-    for l in ('en', 'zh'):
+    for l in ('ko', 'en', 'zh'):
         for f in (ROOT / 'engine/i18n' / f'{l}.json', theme / 'i18n' / f'{l}.json'):
             if not f.exists():
                 continue
@@ -84,10 +85,13 @@ def build(name):
     shell = read(ROOT / 'engine/shell.html')
     if shell.count(MARK) != 1:
         fail('engine/shell.html에 <!--JS--> 줄이 정확히 한 번 있어야 합니다')
+    lang = re.search(LANGS, game, re.M)
+    if not lang:
+        fail("game.js의 defGame에 langs: ['ko', …] 줄이 있어야 합니다")
     fonts = field(game, 'fontLink', False)
     css = (theme / 'theme.css').read_text(encoding='utf8') if (theme / 'theme.css').exists() else ''
     html = (
-        shell.replace('%TITLE%', title).replace('%COLOR%', color).replace('%LANG%', re.search(r"langs: \['(\w+)'", game)[1])
+        shell.replace('%TITLE%', esc.escape(title)).replace('%COLOR%', color).replace('%LANG%', lang[1])
         .replace('<!--FONTS-->', f'<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="{fonts}">' if fonts else '')
         .replace('<!--ICON-->', '<link rel="apple-touch-icon" href="icon.png">\n<link rel="icon" type="image/png" href="icon.png">' if icon else '')
         .replace('/*THEME*/', css)

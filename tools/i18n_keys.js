@@ -20,11 +20,17 @@
     }
     return out;
   };
-  const walk = (o, S, seen = new Set(), d = 0) => {
+  /* 화면에 보이는 칸(68_lang.js의 SHOWN)의 글만 */
+  const walk = (o, S, show = true, seen = new Set(), d = 0) => {
     if (!o || typeof o !== 'object' || seen.has(o) || d > 8) return;
     seen.add(o);
     if (!Array.isArray(o) && Object.getPrototypeOf(o) !== Object.prototype) return;
-    for (const k in o) if (k !== 'terms') typeof o[k] === 'string' ? S.add(o[k]) : walk(o[k], S, seen, d + 1);
+    for (const k in o) {
+      const on = Array.isArray(o) ? show : SHOWN.has(k);
+      if (k === 'terms' || k === 'langs') continue;
+      if (typeof o[k] !== 'string') walk(o[k], S, on, seen, d + 1);
+      else if (on) S.add(o[k]);
+    }
   };
   const eng = new Set(), th = new Set(), dir = path.join(root, 'engine/js');
   for (const f of fs.readdirSync(dir)) for (const k of calls(fs.readFileSync(path.join(dir, f), 'utf8'))) eng.add(k);
@@ -35,8 +41,8 @@
   if (process.env.THEME) for (const f of fs.readdirSync(process.env.THEME)) if (f.endsWith('.js')) for (const k of calls(fs.readFileSync(path.join(process.env.THEME, f), 'utf8'))) th.add(k);
   setLang(GAME.langs[0], false);
   walk(L10N_TABLES(), th);
-  const clean = S => [...S].filter(k => KO.test(k));
-  const E = clean(eng), Es = new Set(E), T = clean(th).filter(k => !Es.has(k) && k !== '한국어');
+  const clean = (S, own) => [...S].filter(k => (own === 'ko' ? KO.test(k) : /\p{L}/u.test(k.replace(/\{[^}]*\}|<[^>]*>/g, ''))));
+  const E = clean(eng, 'ko').filter(k => k !== '원문'), Es = new Set(E), ET = new Set(Object.values(I18N[GAME.langs[0]] || {})), T = clean(th, GAME.langs[0]).filter(k => !ET.has(k) && !Es.has(k) && k !== '한국어');
   if (process.env.KEYS) console.log(JSON.stringify({engine: E, theme: T}, null, 0));
   global.__keys = {engine: E, theme: T};
 }

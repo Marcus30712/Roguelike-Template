@@ -78,11 +78,11 @@ let S = 3,
    한국어 원문이 곧 열쇠다. _t('원문', {변수}) → 한국어면 원문, 다른 언어면 I18N[언어][원문]에 변수를 끼워 넣는다.
    {name}은 변수, 없으면 테마의 낱말(GAME.terms)이다. 한국어 조사는 {name:을}·{name:이}·{name:은}·{name:과}·{name:로}로 적으면 받침에 맞게 붙는다.
    같은 원문이 뜻이 다를 때만 '원문|꼬리표'. */
-const I18N = {en: {}, zh: {}}; // 뼈대 글(engine/i18n)과 테마 글이 함께 들어간다
+const I18N = {ko: {}, en: {}, zh: {}}; // 뼈대 글(engine/i18n)과 테마 글이 함께 들어간다
 
 let LANG = 'ko';
 
-let tMissed = false;
+const tMissed = new Set();
 
 // 간체 사전이 다 채워져 시작 화면·설정에 언어 단추를 연다
 const FD = () => (LANG === 'zh' ? '"Noto Serif SC","Songti SC","SimSun",serif' : GAME.fontCanvas || 'serif'); // 캔버스 제목 글꼴
@@ -134,14 +134,15 @@ function fillT(s, v, ko = true) {
 function _t(s, v) {
   // 이름이 _t 인 까닭: 코드 곳곳에 t 라는 지역 변수(시간·과업)가 있어 가려진다
   const base = s.includes('|') ? s.slice(0, s.indexOf('|')) : s;
-  if (LANG === 'ko') return fillT(base, v);
-  const z = I18N[LANG] && I18N[LANG][s];
+  const z = (I18N[LANG] || {})[s],
+    own = /[가-힣]/.test(base) ? 'ko' : GAME.langs[0]; // 이 글을 쓴 언어
   if (z == null) {
-    if (!tMissed && typeof diagNote === 'function') {
-      tMissed = true;
+    // {낱말}뿐인 글은 옮길 것이 없다. 같은 글은 한 번만, 모두 스무 개까지 적는다
+    if (own !== LANG && /[\p{L}]/u.test(base.replace(/\{[^}]*\}|<[^>]*>/g, '')) && !tMissed.has(s) && tMissed.size < 20 && typeof diagNote === 'function') {
+      tMissed.add(s);
       diagNote('i18n', '번역 없음: ' + base.slice(0, 60));
     }
-    return fillT(base, v, false);
+    return fillT(base, v, LANG === 'ko');
   }
-  return fillT(z, v, false);
+  return fillT(z, v, LANG === 'ko');
 }

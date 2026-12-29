@@ -127,7 +127,8 @@ function morphTick(dt) {
   // 막 보스의 3단계에는 1단계 기술이 하나도 남지 않는다. 빌린 기술은 남는다. 중간 보스는 모두 남는다
   G.morph = null;
   e.pn = M.n;
-  e.skills = D.add.concat(e.skills.filter(k => !drop.includes(k) && !D.add.includes(k)));
+  const next = D.add.concat(e.skills.filter(k => !drop.includes(k) && !D.add.includes(k)));
+  if (next.length) e.skills = next; // 새 기술이 없는 변신이면 쓰던 것을 그대로
   e.si = 0;
   e.last = null;
   e.first = G.mods.bossOrder ? null : D.add[(rand() * D.add.length) | 0];
